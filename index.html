@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Ofrenda — Light a Candle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Karla:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#160f0a;
+    --bg2:#20150d;
+    --panel:#241811;
+    --panel2:#2c1e12;
+    --line:#4a3421;
+    --ink:#f3e7d3;
+    --ink-dim:#cdb694;
+    --ink-faint:#a68d68;
+    --marigold:#f59e0b;
+    --marigold-hi:#ffb52e;
+    --flame:#ffcf6e;
+    --gold:#e3b959;
+    --rose:#e5488c;
+    --teal:#35b5a5;
+    --violet:#9a6bc7;
+    --sky:#5aa7d6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.55;
+    background-image:radial-gradient(ellipse 90% 480px at 50% -60px, rgba(245,158,11,.14), transparent 70%);
+  }
+  h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif}
+  button,[role="button"],select,input,textarea,summary,a.btn{min-height:44px}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--marigold-hi);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+  }
+
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- intro ---------- */
+  .intro{padding:34px 4px 6px;text-align:center}
+  .intro h1{font-size:clamp(2.4rem,7vw,3.9rem);line-height:1.02;margin:0 0 6px;font-weight:700;letter-spacing:.01em}
+  .intro h1 em{color:var(--marigold-hi);font-style:italic}
+  .intro p{max-width:620px;margin:8px auto 0;color:var(--ink-dim);font-size:1.02rem}
+  .intro .rule{width:120px;height:2px;background:var(--marigold);margin:20px auto 0;border-radius:2px;opacity:.7}
+
+  /* ---------- section scaffolding ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .sec-head h2{font-size:clamp(1.7rem,4.5vw,2.3rem);margin:0;font-weight:600}
+  .sec-head .es{color:var(--marigold-hi);font-style:italic;font-family:"Cormorant Garamond",serif;font-size:1.25rem}
+  .sec-sub{color:var(--ink-dim);max-width:680px;margin:0 0 18px}
+
+  /* ---------- altar scene ---------- */
+  .altar-stage{
+    position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#120b06 0%,#1d1209 55%,#241708 100%);
+    padding:0 10px;
+  }
+  .altar-glow{
+    position:absolute;inset:auto 0 0 0;height:70%;pointer-events:none;
+    background:radial-gradient(ellipse 70% 90% at 50% 100%, rgba(255,160,40,.16), transparent 70%);
+  }
+  /* papel picado banner */
+  .picado{display:flex;justify-content:center;gap:6px;padding:14px 8px 0;flex-wrap:nowrap;overflow:hidden}
+  .picado .flag{
+    width:44px;height:56px;flex:0 0 auto;position:relative;
+    clip-path:polygon(0 0,100% 0,100% 82%,88% 100%,76% 84%,64% 100%,52% 84%,40% 100%,28% 84%,16% 100%,6% 84%,0 100%);
+    opacity:.95;
+  }
+  .picado .flag::after{
+    content:"";position:absolute;inset:9px 8px 14px;border:2px dotted rgba(22,15,10,.45);border-radius:3px;
+  }
+  .picado .flag{transform-origin:top center;animation:sway 5s ease-in-out infinite alternate}
+  .picado .flag:nth-child(2n){animation-duration:6.2s}
+  .picado .flag:nth-child(3n){animation-duration:4.4s}
+  @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+  /* arch */
+  .arch{display:none;margin:10px auto 0;width:min(560px,92%);text-align:center}
+  .arch.on{display:block}
+  .arch svg{width:100%;height:auto;display:block}
+  /* tiers */
+  .tiers{display:flex;flex-direction:column;align-items:center;margin-top:4px;position:relative;z-index:2}
+  .tier{
+    background:linear-gradient(180deg,#3a2413,#2c1a0d);
+    border:1px solid #5a3d22;border-bottom:none;border-radius:10px 10px 0 0;
+    min-height:118px;width:100%;position:relative;
+    display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap;
+    padding:14px 12px 10px;
+    box-shadow:inset 0 14px 24px -18px rgba(255,190,90,.35);
+  }
+  .tier::before{ /* tablecloth front */
+    content:"";position:absolute;left:0;right:0;bottom:0;height:14px;
+    background:repeating-linear-gradient(90deg,#efe3cb 0 26px,#e8d5ae 26px 52px);
+    opacity:.92;border-radius:0 0 2px 2px;
+  }
+  .tier.t1{width:min(520px,88%)}
+  .tier.t2{width:min(720px,96%)}
+  .tier.t3{width:100%;min-height:132px}
+  .tiers.two .tier.t1{width:min(680px,95%)}
+  .tier-label{
+    position:absolute;top:6px;left:12px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  .floor{
+    position:relative;z-index:2;min-height:64px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:6px 10px 14px;flex-wrap:wrap;
+  }
+  .petal-path{display:none;justify-content:center;gap:5px;padding:2px 0 0;flex-wrap:wrap;max-width:520px;margin:0 auto}
+  .petal-path.on{display:flex}
+  .petal{width:13px;height:9px;border-radius:60% 40% 60% 40%;background:var(--marigold);opacity:.85;transform:rotate(var(--r,20deg))}
+  .petal:nth-child(3n){background:#e07f13}
+  .petal:nth-child(4n){background:var(--marigold-hi)}
+
+  /* framed photos */
+  .frame{
+    width:86px;background:#120b06;border:3px solid var(--gold);border-radius:6px;padding:4px 4px 2px;
+    text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.55);position:relative;z-index:3;margin-bottom:8px;
+  }
+  .frame img{width:100%;height:86px;object-fit:cover;display:block;border-radius:3px;background:#33220f}
+  .frame .noimg{
+    height:86px;display:flex;align-items:center;justify-content:center;border-radius:3px;
+    background:radial-gradient(circle at 50% 38%, #6b4a22, #3a2510 75%);color:var(--flame);
+    font-family:"Cormorant Garamond",serif;font-size:1.9rem;font-weight:700;
+  }
+  .frame figcaption{font-size:.68rem;line-height:1.25;color:var(--ink);padding:3px 1px 2px;word-break:break-word}
+  .frame figcaption .yrs{display:block;color:var(--ink-faint);font-size:.62rem}
+  .frame .mem{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);width:190px;z-index:9;
+    background:#0f0906;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.8rem;color:var(--ink-dim);
+    opacity:0;pointer-events:none;transition:opacity .2s;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.6);
+  }
+  .frame:hover .mem,.frame:focus-within .mem{opacity:1}
+  .frame .mem b{color:var(--ink);display:block;font-family:"Cormorant Garamond",serif;font-size:1rem}
+
+  /* offering objects on the altar */
+  .obj{display:none;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:3;margin-bottom:8px}
+  .obj.on{display:flex}
+  .obj .cap{font-size:.64rem;color:var(--ink-dim);text-align:center;max-width:96px;line-height:1.2}
+  .obj svg{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+  .smoke{animation:smokeUp 3.4s ease-in-out infinite;transform-origin:bottom center}
+  .smoke.s2{animation-delay:1.1s}.smoke.s3{animation-delay:2.2s}
+  @keyframes smokeUp{0%{opacity:0;transform:translateY(4px) scaleY(.7)}35%{opacity:.85}100%{opacity:0;transform:translateY(-7px) scaleY(1.15)}}
+  .marigold-cluster{display:flex;gap:0}
+  .butterfly{position:absolute;z-index:4;animation:flutter 7s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes flutter{from{transform:translate(0,0) rotate(-6deg)}to{transform:translate(16px,-12px) rotate(8deg)}}
+
+  /* veladoras */
+  .candle-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:16px 8px 4px;position:relative;z-index:3}
+  .veladora{width:74px;text-align:center;position:relative}
+  .veladora .glass{
+    width:44px;height:64px;margin:0 auto;border-radius:5px 5px 9px 9px;position:relative;
+    background:linear-gradient(180deg, rgba(255,244,214,.16), rgba(255,196,90,.30) 60%, rgba(255,170,60,.42));
+    border:1px solid rgba(255,214,140,.5);
+    box-shadow:0 0 26px 6px rgba(255,170,50,.35), inset 0 -14px 18px rgba(255,140,20,.35);
+  }
+  .veladora .flame{
+    position:absolute;left:50%;top:-17px;transform:translateX(-50%);
+    width:15px;height:26px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 78%, #fff7dd 0 22%, var(--flame) 45%, #ff9a1f 78%, rgba(255,120,10,.0) 100%);
+    animation:flick .55s ease-in-out infinite alternate;transform-origin:50% 90%;
+  }
+  @keyframes flick{from{transform:translateX(-50%) scale(1) rotate(-2.4deg)}to{transform:translateX(-54%) scale(1.07,1.14) rotate(2.6deg)}}
+  .veladora .wickname{font-size:.66rem;color:var(--flame);margin-top:5px;line-height:1.25;word-break:break-word}
+  .candle-empty{color:var(--ink-faint);font-size:.9rem;font-style:italic;padding:8px 0 2px;text-align:center}
+
+  .altar-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .seg button{background:transparent;border:0;color:var(--ink-dim);padding:10px 18px;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--marigold);color:#221304}
+  .chip-toggle{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);border-radius:999px;padding:10px 18px;font-weight:600;
+  }
+  .chip-toggle[aria-pressed="true"]{background:#3d2a12;color:var(--flame);border-color:var(--marigold)}
+
+  /* ---------- richness: cloths, shrine, drapes, calaveras, red veladoras ---------- */
+  .arch{width:min(680px,97%)}
+  .tier.t1{background:linear-gradient(180deg,#40235c,#2a1738)}
+  .tier.t2{background:linear-gradient(180deg,#9a5414,#703a0a)}
+  .tier.t3{background:linear-gradient(180deg,#2b1d12,#150e08)}
+  .tiers.two .tier.t3{background:linear-gradient(180deg,#9a5414,#703a0a)}
+  .shrine-row{display:flex;justify-content:center;align-items:flex-end;gap:16px;width:100%;margin-bottom:4px}
+  .obj.shrine{margin-bottom:2px}
+  .framebox{background:#120b06;border:4px solid var(--gold);border-radius:6px;padding:5px;box-shadow:0 5px 16px rgba(0,0,0,.55);line-height:0}
+  .framebox.thin{border-width:3px;padding:4px}
+  .front-drape{position:absolute;left:8px;right:8px;bottom:15px;display:none;justify-content:center;gap:3px;z-index:2;pointer-events:none;overflow:hidden}
+  .front-drape.on{display:flex}
+  .fd-flag{width:21px;height:27px;flex:0 0 auto;clip-path:polygon(0 0,100% 0,100% 80%,85% 100%,70% 82%,55% 100%,42% 82%,28% 100%,14% 82%,0 100%);opacity:.95}
+  .redvel{display:inline-block;margin:0 2px 8px;position:relative;z-index:3;vertical-align:bottom}
+  .rglass{display:block;width:21px;height:31px;border-radius:3px 3px 5px 5px;position:relative;background:linear-gradient(180deg,rgba(255,130,120,.35),rgba(196,30,30,.6) 65%,rgba(150,16,16,.72));border:1px solid rgba(255,160,150,.55);box-shadow:0 0 13px 3px rgba(255,64,40,.35)}
+  .rflame{position:absolute;left:50%;top:-11px;transform:translateX(-50%);width:9px;height:16px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 78%,#fff7dd 0 25%,var(--flame) 50%,#ff9a1f 85%);animation:flick .55s ease-in-out infinite alternate;transform-origin:50% 90%}
+  .serape{display:none;height:18px;margin:4px 4px 0;border-radius:3px;background:repeating-linear-gradient(90deg,#b3312c 0 20px,#e8a33d 20px 26px,#2e7d6b 26px 46px,#f3e7d3 46px 51px,#7a3ea8 51px 71px,#e8a33d 71px 77px)}
+  .serape.on{display:block}
+
+  /* ---------- forms & cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+  label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px;color:var(--ink)}
+  label .opt{font-weight:400;color:var(--ink-faint);font-size:.8rem}
+  input[type="text"],input[type="file"],select,textarea{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    padding:11px 12px;font:inherit;font-size:1rem;
+  }
+  textarea{resize:vertical;min-height:64px}
+  .field{margin-bottom:14px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid transparent;
+    padding:11px 22px;font-weight:700;text-decoration:none;font-size:1rem;
+  }
+  .btn-primary{background:var(--marigold);color:#221304}
+  .btn-primary:hover{background:var(--marigold-hi)}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--marigold);color:var(--flame)}
+  .hint{font-size:.83rem;color:var(--ink-faint);margin-top:8px}
+  .people-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .person-chip{
+    display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:6px 8px 6px 14px;font-size:.9rem;
+  }
+  .person-chip button{background:transparent;border:0;color:var(--ink-faint);font-size:1.05rem;line-height:1;padding:6px 8px;min-height:36px}
+  .person-chip button:hover{color:#ff9d9d}
+
+  /* pantry */
+  .pantry{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .offering-card{display:flex;flex-direction:column}
+  .offering-card .offering{flex:1}
+  .offering{
+    text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 13px;color:var(--ink);display:flex;flex-direction:column;gap:7px;width:100%;
+  }
+  .offering:hover{border-color:var(--marigold)}
+  .offering[aria-pressed="true"]{border-color:var(--marigold);background:#33200d;box-shadow:0 0 0 1px var(--marigold) inset}
+  .offering .ic{height:44px;display:flex;align-items:flex-end}
+  .offering .nm{font-weight:700;font-size:.98rem;line-height:1.25}
+  .offering .nm .es{color:var(--marigold-hi);font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600}
+  .offering .mean{font-size:.8rem;color:var(--ink-dim);line-height:1.45}
+  .offering .state{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:auto}
+  .offering[aria-pressed="true"] .state{color:var(--flame)}
+  .offering select,.offering input[type="text"]{margin-top:2px;font-size:.92rem;padding:9px 10px}
+  .swatches{display:flex;gap:7px;flex-wrap:wrap}
+  .swatch{width:38px;height:38px;min-height:38px;border-radius:9px;border:2px solid transparent;padding:0}
+  .swatch[aria-pressed="true"]{border-color:#fff3d6;box-shadow:0 0 0 2px var(--marigold)}
+
+  /* candle lighting */
+  .lit-list{display:grid;gap:12px;margin-top:16px}
+  .lit-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+  .lit-card .mini-flame{flex:0 0 auto;width:15px;height:26px;margin-top:4px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 78%, #fff7dd 0 22%, var(--flame) 45%, #ff9a1f 80%);animation:flick2 .55s ease-in-out infinite alternate;transform-origin:50% 90%;
+    box-shadow:0 0 18px 5px rgba(255,170,50,.4)}
+  @keyframes flick2{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.08,1.13) rotate(2.5deg)}}
+  .lit-card h3{margin:0;font-size:1.3rem}
+  .lit-card p{margin:3px 0 0;color:var(--ink-dim);font-style:italic}
+  .lit-card .when{font-size:.78rem;color:var(--ink-faint);font-style:normal}
+
+  /* about / dates */
+  .dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+  .date-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px}
+  .date-card .d{font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--flame);font-weight:700}
+  .date-card h3{margin:2px 0 5px;font-size:1.12rem}
+  .date-card p{margin:0;font-size:.88rem;color:var(--ink-dim)}
+  .elements{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}
+  .el{background:var(--panel2);border-radius:var(--radius);padding:13px 15px;border:1px solid var(--line)}
+  .el b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.2rem;color:var(--marigold-hi)}
+  .el span{font-size:.87rem;color:var(--ink-dim)}
+  .note-box{background:#1c1208;border:1px dashed var(--line);border-radius:var(--radius);padding:14px 16px;color:var(--ink-dim);font-size:.92rem;margin-top:14px}
+  .note-box b{color:var(--ink)}
+
+  /* gifts */
+  .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .gift{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+  .gift h3{margin:0;font-size:1.35rem}
+  .gift .price{font-family:"Cormorant Garamond",serif;font-size:1.6rem;color:var(--flame);font-weight:700}
+  .gift p{margin:0;color:var(--ink-dim);font-size:.92rem;flex:1}
+  .gift .pay{display:flex;gap:8px;flex-wrap:wrap}
+  .gift .pay a{flex:1;text-align:center}
+
+  /* checklist */
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .checklist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px 11px 42px;position:relative;font-size:.95rem}
+  .checklist li::before{content:"";position:absolute;left:14px;top:13px;width:16px;height:16px;border:2px solid var(--marigold);border-radius:4px}
+  .checklist li b{color:var(--flame)}
+  .checklist li span{color:var(--ink-dim)}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--ink-faint);font-size:.87rem}
+  footer a{color:var(--ink-dim)}
+  footer .credit{font-family:"Cormorant Garamond",serif;font-size:1.15rem;color:var(--ink-dim);font-style:italic}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- realism: candlelight, materials, atmosphere ---------- */
+  .altar-stage::after{ /* warm vignette — a candlelit room, edges fall to dark */
+    content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;z-index:6;
+    box-shadow:inset 0 0 120px 34px rgba(5,2,0,.62), inset 0 -60px 90px -30px rgba(5,2,0,.5);
+  }
+  .altar-glow{animation:glowFlicker 3.9s ease-in-out infinite alternate}
+  @keyframes glowFlicker{from{opacity:.72}to{opacity:1}}
+  .arch svg{filter:brightness(.93) drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+  /* cloth fold shading over each tier's color */
+  .tier.t1{background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 12px, rgba(255,235,200,.03) 12px 18px, transparent 18px 38px),linear-gradient(180deg,#40235c,#2a1738)}
+  .tier.t2{background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 12px, rgba(255,235,200,.03) 12px 18px, transparent 18px 38px),linear-gradient(180deg,#9a5414,#703a0a)}
+  .tier.t3{background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 12px, rgba(255,235,200,.03) 12px 18px, transparent 18px 38px),linear-gradient(180deg,#2b1d12,#150e08)}
+  .tiers.two .tier.t3{background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 12px, rgba(255,235,200,.03) 12px 18px, transparent 18px 38px),linear-gradient(180deg,#9a5414,#703a0a)}
+  .obj svg{filter:drop-shadow(0 5px 7px rgba(0,0,0,.55))}
+  /* papel picado: cut-hole pattern, curl shadow, sway on the front drapes */
+  .picado .flag{filter:drop-shadow(0 4px 4px rgba(0,0,0,.38))}
+  .picado .flag::before{
+    content:"";position:absolute;inset:11px 9px 16px;
+    background-image:radial-gradient(rgba(22,15,10,.32) 2px, transparent 2.7px);
+    background-size:10px 10px;background-position:center;
+  }
+  .fd-flag{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transform-origin:top center;animation:sway 5.6s ease-in-out infinite alternate}
+  .front-drape .fd-flag:nth-child(2n){animation-duration:6.6s}
+  .front-drape .fd-flag:nth-child(3n){animation-duration:4.8s}
+  /* photo frames: metal inner trim + soft glare */
+  .frame{box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 0 0 2px rgba(138,90,16,.85), inset 0 0 12px rgba(0,0,0,.5)}
+  .frame::after{
+    content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
+    background:linear-gradient(115deg, transparent 32%, rgba(255,246,220,.14) 46%, rgba(255,246,220,.04) 56%, transparent 72%);
+  }
+  .framebox{box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 0 0 2px rgba(138,90,16,.8)}
+  /* veladora glass: highlight stripe + glowing wax */
+  .veladora .glass::before{
+    content:"";position:absolute;top:5px;bottom:5px;left:5px;width:7px;border-radius:4px;
+    background:linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.05));
+  }
+  .veladora .glass::after{
+    content:"";position:absolute;left:6px;right:6px;bottom:4px;height:20px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 60%, rgba(255,214,130,.75), rgba(255,170,60,.12) 70%, transparent);
+  }
+  /* flames: blue base + a breath of smoke */
+  .veladora .flame::after,.rflame::after{
+    content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+    border-radius:50%;background:radial-gradient(circle, rgba(140,180,255,.95) 0 30%, rgba(80,120,255,.35) 55%, transparent 72%);
+  }
+  .veladora .flame::after{width:9px;height:10px}
+  .rflame::after{width:6px;height:7px}
+  .veladora .flame::before{
+    content:"";position:absolute;left:50%;bottom:88%;width:5px;height:22px;margin-left:-2.5px;border-radius:50%;
+    background:linear-gradient(180deg, transparent, rgba(235,230,220,.28), transparent);
+    animation:smokeUp 3.8s ease-in-out infinite;transform-origin:bottom center;
+  }
+  .rflame::before{
+    content:"";position:absolute;left:50%;bottom:92%;width:3px;height:12px;margin-left:-1.5px;border-radius:50%;
+    background:linear-gradient(180deg, transparent, rgba(235,230,220,.30), transparent);
+    animation:smokeUp 3.4s ease-in-out infinite;transform-origin:bottom center;
+  }
+  /* dust motes drifting in the candlelight */
+  .motes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+  .mote{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,222,150,.9), rgba(255,222,150,0) 68%);
+    animation:moteDrift linear infinite alternate;
+  }
+  @keyframes moteDrift{
+    from{transform:translate3d(0,0,0);opacity:.12}
+    45%{opacity:.55}
+    to{transform:translate3d(14px,-26px,0);opacity:.2}
+  }
+  .candle-row .veladora .glass{width:46px;height:67px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <h1>La <em>Ofrenda</em></h1>
+    <p>An ofrenda is a welcome table for the people we love who have died — their photos, their favorite foods, water for the journey, and candlelight to guide them home. Build yours here, and light a candle any day you miss them.</p>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <!-- ================= THE ALTAR ================= -->
+  <section aria-labelledby="altar-h">
+    <div class="sec-head"><h2 id="altar-h">Your altar</h2><span class="es">el altar</span></div>
+    <p class="sec-sub">Choose two levels — <b>Heaven and Earth</b>, the most common home altar — or three: <b>Heaven, Earth, and the Underworld</b>, with an arch for the souls to pass through. Then fill it from the pantry below.</p>
+
+    <div class="altar-stage" id="altarStage">
+      <div class="picado" id="picadoRow" aria-hidden="true"></div>
+
+      <div class="arch on" id="archEl" aria-hidden="true">
+        <svg viewBox="0 0 560 176" role="presentation">
+          <path d="M30 170 Q280 -16 530 170" fill="none" stroke="#8a4d0f" stroke-width="7"/>
+          <g id="archGarlands"></g>
+          <g id="archFlowers"></g>
+          <g id="archCross">
+            <rect x="273" y="22" width="14" height="56" rx="3" fill="#e3b959" stroke="#8a5a10" stroke-width="2"/>
+            <rect x="254" y="36" width="52" height="13" rx="3" fill="#e3b959" stroke="#8a5a10" stroke-width="2"/>
+            <circle cx="280" cy="84" r="7" fill="#e07f13"/><circle cx="267" cy="88" r="5.5" fill="#ffb52e"/><circle cx="293" cy="88" r="5.5" fill="#f59e0b"/>
+          </g>
+        </svg>
+      </div>
+
+      <div style="position:relative">
+        <div class="butterfly" id="butterflyEl" style="display:none;top:6px;right:12%" aria-hidden="true">
+          <svg width="44" height="34" viewBox="0 0 44 34"><g fill="#e07b24"><ellipse cx="11" cy="11" rx="10" ry="7" transform="rotate(-28 11 11)"/><ellipse cx="33" cy="11" rx="10" ry="7" transform="rotate(28 33 11)"/><ellipse cx="12" cy="24" rx="8" ry="5.5" transform="rotate(24 12 24)"/><ellipse cx="32" cy="24" rx="8" ry="5.5" transform="rotate(-24 32 24)"/></g><rect x="20.6" y="6" width="2.8" height="22" rx="1.4" fill="#2b1a0c"/></svg>
+        </div>
+
+        <div class="tiers two" id="tiersEl">
+          <div class="tier t1" id="tierTop">
+            <span class="tier-label">Heaven · el cielo</span>
+            <div class="shrine-row">
+              <div class="obj shrine" id="objJesus">
+                <div class="framebox thin"><svg width="50" height="62" viewBox="0 0 84 104" aria-hidden="true"><circle cx="42" cy="21" r="14" fill="none" stroke="#e3b959" stroke-width="4"/><circle cx="42" cy="22" r="9" fill="#eec39b"/><path d="M33 22 C33 12 51 12 51 22 L51 31 C47 26 37 26 33 31Z" fill="#4a2c14"/><path d="M42 34 C30 44 26 70 27 100 L57 100 C58 70 54 44 42 34Z" fill="#a52a2a"/><path d="M42 34 C50 50 54 74 55 100 L45 100 C45 74 44 52 42 34Z" fill="#f4ead2" opacity=".85"/><path d="M42 60 C36 52 27 58 29 66 C31 73 42 80 42 80 C42 80 53 73 55 66 C57 58 48 52 42 60Z" fill="#d42a2a" stroke="#7a1010" stroke-width="1.6"/><path d="M42 63 L42 72 M38 66.5 L46 66.5" stroke="#ffd166" stroke-width="2.4"/></svg></div>
+                <span class="cap">Sagrado Corazón</span>
+              </div>
+              <div class="obj shrine" id="objVirgen">
+                <div class="framebox"><svg width="94" height="114" viewBox="0 0 120 146" aria-hidden="true"><ellipse cx="60" cy="76" rx="55" ry="69" fill="#c47f16"/><ellipse cx="60" cy="76" rx="47" ry="61" fill="#e8a33d"/><path d="M34 134 Q60 148 86 134 L86 141 Q60 154 34 141Z" fill="#e3b959"/><path d="M60 16 C42 28 35 58 37 92 C39 120 47 136 60 138 C73 136 81 120 83 92 C85 58 78 28 60 16Z" fill="#2f7d8c"/><g fill="#ffd166"><circle cx="47" cy="52" r="2.2"/><circle cx="73" cy="52" r="2.2"/><circle cx="43" cy="82" r="2.2"/><circle cx="77" cy="82" r="2.2"/><circle cx="51" cy="110" r="2.2"/><circle cx="69" cy="110" r="2.2"/></g><path d="M60 40 C51 66 49 104 53 134 L67 134 C71 104 69 66 60 40Z" fill="#c94f6d"/><circle cx="60" cy="29" r="11" fill="#eec39b"/><path d="M49 29 C49 17 71 17 71 29 C71 23 66 20 60 20 C54 20 49 23 49 29Z" fill="#3a2410"/><ellipse cx="60" cy="63" rx="5" ry="8" fill="#eec39b"/></svg></div>
+                <span class="cap">Virgen de Guadalupe</span>
+              </div>
+              <div class="obj shrine" id="objStatue">
+                <svg width="52" height="88" viewBox="0 0 72 124" aria-hidden="true"><rect x="17" y="112" width="38" height="8" rx="2" fill="#8a5a2b"/><path d="M36 8 C22 18 17 44 19 74 C20 98 26 110 36 111 C46 110 52 98 53 74 C55 44 50 18 36 8Z" fill="#5aa7d6"/><g fill="#ffffff"><circle cx="27" cy="52" r="1.8"/><circle cx="45" cy="52" r="1.8"/><circle cx="25" cy="80" r="1.8"/><circle cx="47" cy="80" r="1.8"/></g><path d="M36 30 C29 52 28 84 31 108 L41 108 C44 84 43 52 36 30Z" fill="#f4ead2"/><circle cx="36" cy="17" r="8" fill="#eec39b"/><path d="M28 17 C28 9 44 9 44 17 C44 13 40 11 36 11 C32 11 28 13 28 17Z" fill="#3a2410"/><ellipse cx="36" cy="46" rx="4" ry="6" fill="#eec39b"/></svg>
+                <span class="cap">la Virgencita</span>
+              </div>
+            </div>
+            <div id="photosTop" style="display:contents"></div>
+            <div id="velTop" style="display:contents"></div>
+            <div class="front-drape" data-drape aria-hidden="true"></div>
+            <div class="obj" id="objSkull">
+              <svg width="62" height="70" viewBox="0 0 62 70" aria-hidden="true">
+                <path d="M31 3 C15 3 6 15 6 29 C6 40 11 46 16 50 L16 60 C16 64 19 66 23 66 L39 66 C43 66 46 64 46 60 L46 50 C51 46 56 40 56 29 C56 15 47 3 31 3 Z" fill="#f4ead2"/>
+                <ellipse cx="20" cy="30" rx="6.5" ry="8" fill="#241708"/><ellipse cx="42" cy="30" rx="6.5" ry="8" fill="#241708"/>
+                <path d="M31 38 L26.5 48 L35.5 48 Z" fill="#241708"/>
+                <path d="M24 58 L24 65 M31 58 L31 66 M38 58 L38 65" stroke="#241708" stroke-width="2.4"/>
+                <circle cx="20" cy="30" r="10.5" fill="none" stroke="#e5488c" stroke-width="2"/>
+                <circle cx="42" cy="30" r="10.5" fill="none" stroke="#35b5a5" stroke-width="2"/>
+                <path d="M12 14 Q31 5 50 14" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+                <text id="skullNameSvg" x="31" y="17" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8a2be2" font-family="Karla,sans-serif"></text>
+              </svg>
+              <span class="cap">calavera de azúcar</span>
+            </div>
+            <div class="obj" id="objNote">
+              <svg width="58" height="46" viewBox="0 0 58 46" aria-hidden="true"><rect x="3" y="3" width="52" height="40" rx="3" fill="#f7ecd2" transform="rotate(-3 29 23)"/><g stroke="#b09a6d" stroke-width="2"><path d="M12 15 L45 13 M12 23 L45 21 M12 31 L36 30"/></g><path d="M44 33 l7 -2 -2 7 -6 1 z" fill="#e5488c"/></svg>
+              <span class="cap" id="noteCap">a note for them</span>
+            </div>
+          </div>
+
+          <div class="tier t2" id="tierMid" style="display:none">
+            <span class="tier-label">Earth · la tierra</span>
+            <div id="photosMid" style="display:contents"></div>
+            <div id="foodSlotMid" style="display:contents"></div>
+            <div id="velMid" style="display:contents"></div>
+            <div class="front-drape" data-drape aria-hidden="true"></div>
+          </div>
+
+          <div class="tier t3" id="tierBase">
+            <span class="tier-label" id="baseLabel">Earth · la tierra</span>
+            <div id="foodSlotBase" style="display:contents"></div>
+            <div class="obj" id="objPan">
+              <svg width="66" height="48" viewBox="0 0 66 48" aria-hidden="true"><ellipse cx="33" cy="41" rx="32" ry="6" fill="#efe3cb"/><ellipse cx="33" cy="32" rx="29" ry="13" fill="#d99a3d"/><ellipse cx="33" cy="28" rx="29" ry="13" fill="#eda93f"/><g stroke="#c47f24" stroke-width="4" stroke-linecap="round"><path d="M14 22 L26 33 M52 22 L40 33 M33 16 L33 30"/></g><circle cx="33" cy="21" r="6" fill="#f2bc55"/><g fill="#fff3d6"><circle cx="18" cy="27" r="1.4"/><circle cx="47" cy="25" r="1.4"/><circle cx="33" cy="36" r="1.4"/><circle cx="25" cy="20" r="1.2"/></g></svg>
+              <span class="cap">pan de muerto</span>
+            </div>
+            <div class="obj" id="objWater">
+              <svg width="40" height="56" viewBox="0 0 40 56" aria-hidden="true"><path d="M7 8 L10 50 C10.4 53 13 55 20 55 C27 55 29.6 53 30 50 L33 8 Z" fill="rgba(190,225,255,.20)" stroke="rgba(220,240,255,.65)" stroke-width="1.6"/><path d="M8.6 20 L31.4 20 L29.8 48 C29.4 51 26 52.6 20 52.6 C14 52.6 10.6 51 10.2 48 Z" fill="rgba(120,190,245,.55)"/><ellipse cx="20" cy="20" rx="11.4" ry="2.4" fill="rgba(200,235,255,.7)"/></svg>
+              <span class="cap">agua — water for the journey</span>
+            </div>
+            <div class="obj" id="objSalt">
+              <svg width="52" height="36" viewBox="0 0 52 36" aria-hidden="true"><path d="M6 18 L46 18 L41 32 C40 34 12 34 11 32 Z" fill="#8a5a2b"/><ellipse cx="26" cy="18" rx="20" ry="4.5" fill="#a06a33"/><path d="M14 15 C18 8 34 8 38 15 C30 12 22 12 14 15Z" fill="#fdfaf2"/><g fill="#ffffff"><circle cx="20" cy="11" r="1.3"/><circle cx="27" cy="9" r="1.3"/><circle cx="33" cy="12" r="1.2"/></g></svg>
+              <span class="cap">sal — salt</span>
+            </div>
+            <div class="obj" id="objCopal">
+              <svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true">
+                <g fill="none" stroke="rgba(230,225,215,.75)" stroke-width="2.6" stroke-linecap="round">
+                  <path class="smoke" d="M21 26 C17 19 25 15 21 7"/>
+                  <path class="smoke s2" d="M28 27 C24 19 33 15 28 6"/>
+                  <path class="smoke s3" d="M35 26 C31 19 39 15 35 8"/>
+                </g>
+                <path d="M10 34 L44 34 L38 50 L16 50 Z" fill="#5d4126"/><ellipse cx="27" cy="34" rx="17" ry="4" fill="#7a5836"/>
+                <circle cx="22" cy="33" r="2.6" fill="#ff8c2e"/><circle cx="29" cy="32" r="2.2" fill="#ffb52e"/><circle cx="33" cy="33.4" r="1.8" fill="#ff8c2e"/>
+                <rect x="24" y="50" width="6" height="9" fill="#4a331d"/>
+              </svg>
+              <span class="cap">copal — incense</span>
+            </div>
+            <div class="obj" id="objMarigolds">
+              <div class="marigold-cluster" id="marigoldCluster" aria-hidden="true"></div>
+              <span class="cap">cempasúchil — marigolds</span>
+            </div>
+            <div class="obj" id="objXolo">
+              <svg width="72" height="52" viewBox="0 0 72 52" aria-hidden="true"><path d="M14 30 L10 14 L17 24 C24 17 38 14 48 19 L60 12 L58 22 C63 27 63 34 58 38 L56 48 L50 48 L49 40 L26 40 L24 48 L18 48 L17 38 C14 36 13 33 14 30Z" fill="#4a3a30"/><circle cx="57" cy="19" r="2" fill="#f3e7d3"/><path d="M48 19 L60 12 L58 22" fill="none" stroke="#4a3a30" stroke-width="1"/></svg>
+              <span class="cap">xoloitzcuintle — guide dog</span>
+            </div>
+            <div id="velBase" style="display:contents"></div>
+            <div class="obj" id="objFruit">
+              <svg width="66" height="48" viewBox="0 0 64 46" aria-hidden="true"><path d="M8 26 L56 26 L48 42 L16 42Z" fill="#8a5a2b"/><circle cx="20" cy="22" r="9" fill="#f59e0b"/><circle cx="32" cy="17" r="9" fill="#c22f2f"/><circle cx="44" cy="21" r="9" fill="#e07f13"/><circle cx="27" cy="24" r="7" fill="#ffb52e"/><circle cx="39" cy="25" r="7" fill="#e8a33d"/><path d="M32 8 C34 4 38 3 41 4 C40 8 36 10 32 8Z" fill="#4c7a3f"/></svg>
+              <span class="cap">fruta — oranges &amp; apples</span>
+            </div>
+            <div class="obj" id="objBouquet">
+              <svg width="62" height="72" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 38 L22 16 M32 38 L32 12 M32 38 L42 16" stroke="#4c7a3f" stroke-width="2.6"/><g><circle cx="22" cy="14" r="4" fill="#e07f13"/><circle cx="17" cy="18" r="4" fill="#e07f13"/><circle cx="27" cy="18" r="4" fill="#e07f13"/><circle cx="22" cy="16" r="3.4" fill="#ffb52e"/></g><g><circle cx="32" cy="10" r="4.4" fill="#f59e0b"/><circle cx="27" cy="14" r="4.4" fill="#f59e0b"/><circle cx="37" cy="14" r="4.4" fill="#f59e0b"/><circle cx="32" cy="12" r="3.6" fill="#ffd166"/></g><g><circle cx="42" cy="14" r="4" fill="#e07f13"/><circle cx="37" cy="18" r="4" fill="#e07f13"/><circle cx="47" cy="18" r="4" fill="#e07f13"/><circle cx="42" cy="16" r="3.4" fill="#ffb52e"/></g><path d="M24 38 L40 38 L37 66 C36.6 70 27.4 70 27 66Z" fill="#35b5a5"/><rect x="23" y="36" width="18" height="5" rx="2" fill="#2a8a7e"/></svg>
+              <span class="cap">ramos de cempasúchil</span>
+            </div>
+            <div class="obj" id="objBottles">
+              <svg width="62" height="52" viewBox="0 0 64 52" aria-hidden="true"><g><path d="M10 14 L16 14 L16 20 C19 22 20 25 20 29 L20 47 C20 50 8 50 8 47 L8 29 C8 25 9 22 12 20 L12 14Z" fill="#3f6b35"/><rect x="10" y="31" width="10" height="9" fill="#f4ead2"/><rect x="11" y="10" width="6" height="4" fill="#c9a227"/></g><g><path d="M27 10 L34 10 L34 17 C37 19 38 22 38 27 L38 47 C38 50.5 24 50.5 24 47 L24 27 C24 22 25 19 28 17 L28 10Z" fill="#8a5a16"/><path d="M25.5 28 L36.5 28 L36.5 46 C36.5 48.6 25.5 48.6 25.5 46Z" fill="#c47f16"/><rect x="26" y="33" width="10" height="8" fill="#f4ead2"/><rect x="28" y="6" width="6" height="4" fill="#7a1010"/></g><g><path d="M45 15 L51 15 L51 21 C54 23 55 26 55 30 L55 47 C55 50 43 50 43 47 L43 30 C43 26 44 23 47 21 L47 15Z" fill="rgba(190,225,255,.3)" stroke="rgba(220,240,255,.55)"/><rect x="45" y="32" width="9" height="8" fill="#e5488c"/><rect x="46" y="11" width="6" height="4" fill="#c9a227"/></g></svg>
+              <span class="cap">botellitas</span>
+            </div>
+            <div class="obj" id="objCalSombrero">
+              <svg width="76" height="84" viewBox="0 0 88 96" aria-hidden="true"><ellipse cx="44" cy="20" rx="35" ry="8" fill="#e5cf9e"/><path d="M28 20 C28 5 60 5 60 20Z" fill="#e5cf9e"/><path d="M28 16.5 L60 16.5 L60 21 L28 21Z" fill="#b3312c"/><circle cx="44" cy="38" r="13" fill="#f4ead2"/><circle cx="39.5" cy="37" r="3.2" fill="#241708"/><circle cx="48.5" cy="37" r="3.2" fill="#241708"/><path d="M44 41 L41.8 45.5 L46.2 45.5Z" fill="#241708"/><path d="M39 49 L49 49 M41 46.5 L41 51 M44 46.5 L44 51 M47 46.5 L47 51" stroke="#241708" stroke-width="1.3"/><path d="M30 54 L58 54 L60 78 L28 78Z" fill="#f4ead2"/><path d="M40 54 L44 60 L48 54 L46 66 L42 66Z" fill="#b3312c"/><path d="M22 78 L66 78 L66 87 L22 87Z" fill="#5d3016"/><path d="M22 81 L66 81" stroke="#e8a33d" stroke-width="2"/></svg>
+              <span class="cap">calavera con sombrero</span>
+            </div>
+            <div class="front-drape" data-drape aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="serape" id="serapeEl" aria-hidden="true"></div>
+
+      <div class="floor">
+        <div class="obj" id="objCalChair">
+          <svg width="72" height="88" viewBox="0 0 84 100" aria-hidden="true"><rect x="6" y="14" width="6" height="66" fill="#7a4d22"/><rect x="6" y="14" width="36" height="7" rx="2" fill="#7a4d22"/><rect x="6" y="34" width="36" height="6" rx="2" fill="#7a4d22"/><path d="M24 42 L44 42 L46 64 L22 64Z" fill="#2b2b33"/><path d="M30 42 L38 42 L34 56Z" fill="#f4ead2"/><path d="M33 46 L35 46 L34.6 54 L33.4 54Z" fill="#b3312c"/><path d="M25 48 Q34 52 43 48 M25 55 Q34 59 43 55" stroke="#f4ead2" stroke-width="2.2" fill="none"/><circle cx="34" cy="27" r="14" fill="#f4ead2"/><circle cx="29" cy="26" r="3.6" fill="#241708"/><circle cx="39" cy="26" r="3.6" fill="#241708"/><path d="M34 30 L31.5 35 L36.5 35Z" fill="#241708"/><path d="M29 41 L39 41 M31 38 L31 43 M34 38 L34 43 M37 38 L37 43" stroke="#241708" stroke-width="1.3"/><circle cx="23" cy="15" r="4.4" fill="#e07f13"/><circle cx="23" cy="15" r="2.2" fill="#ffb52e"/><path d="M23 46 L14 62 M45 46 L54 62" stroke="#2b2b33" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="63" r="3.4" fill="#f4ead2"/><circle cx="54" cy="63" r="3.4" fill="#f4ead2"/><path d="M22 64 L54 64 L54 71 L22 71Z" fill="#2b2b33"/><path d="M26 71 L26 88 M50 71 L50 88" stroke="#2b2b33" stroke-width="6"/><ellipse cx="25" cy="90" rx="6" ry="3" fill="#160f0a"/><ellipse cx="51" cy="90" rx="6" ry="3" fill="#160f0a"/></svg>
+          <span class="cap">un invitado — a guest</span>
+        </div>
+        <div class="petal-path" id="petalPath" aria-hidden="true"></div>
+        <div class="obj" id="objCalDress">
+          <svg width="72" height="88" viewBox="0 0 84 100" aria-hidden="true"><path d="M42 40 L23 92 L61 92Z" fill="#e5488c"/><g fill="#ffd166"><circle cx="36" cy="62" r="2.4"/><circle cx="47" cy="70" r="2.4"/><circle cx="40" cy="80" r="2.4"/><circle cx="50" cy="56" r="2.4"/><circle cx="31" cy="74" r="2.4"/></g><path d="M42 40 L34 52 L50 52Z" fill="#c22f6d"/><circle cx="42" cy="25" r="14" fill="#f4ead2"/><circle cx="37" cy="24" r="3.6" fill="#241708"/><circle cx="47" cy="24" r="3.6" fill="#241708"/><circle cx="37" cy="24" r="6.4" fill="none" stroke="#e5488c" stroke-width="1.6"/><circle cx="47" cy="24" r="6.4" fill="none" stroke="#35b5a5" stroke-width="1.6"/><path d="M42 28 L39.5 33 L44.5 33Z" fill="#241708"/><path d="M37 39 L47 39 M39 36 L39 41 M42 36 L42 41 M45 36 L45 41" stroke="#241708" stroke-width="1.3"/><g><circle cx="31" cy="12" r="3.6" fill="#e07f13"/><circle cx="38" cy="9" r="3.6" fill="#f59e0b"/><circle cx="46" cy="9" r="3.6" fill="#e07f13"/><circle cx="53" cy="12" r="3.6" fill="#f59e0b"/></g><path d="M33 44 L20 58 M51 44 L64 58" stroke="#f4ead2" stroke-width="4" stroke-linecap="round"/><circle cx="19" cy="59" r="3.2" fill="#f4ead2"/><circle cx="65" cy="59" r="3.2" fill="#f4ead2"/><path d="M34 92 L34 97 M50 92 L50 97" stroke="#f4ead2" stroke-width="4"/></svg>
+          <span class="cap">una invitada — a guest</span>
+        </div>
+      </div>
+
+      <div class="candle-row" id="candleRow">
+        <p class="candle-empty" id="candleEmpty">No candles lit yet — the first flame is waiting below.</p>
+      </div>
+      <div class="altar-glow" aria-hidden="true"></div>
+      <div class="motes" id="motesEl" aria-hidden="true"></div>
+    </div>
+
+    <div class="altar-controls">
+      <div class="seg" role="group" aria-label="Altar levels">
+        <button type="button" id="lvl2Btn" aria-pressed="true">2 levels</button>
+        <button type="button" id="lvl3Btn" aria-pressed="false">3 levels</button>
+      </div>
+      <button type="button" class="chip-toggle" id="archToggle" aria-pressed="true">The marigold arch · el arco</button>
+      <button type="button" class="chip-toggle" id="crossToggle" aria-pressed="true">Cross on the arch · la cruz</button>
+      <button type="button" class="chip-toggle" id="petalToggle" aria-pressed="false">Petal path to the door</button>
+      <button type="button" class="chip-toggle" id="addVel">Add a red veladora</button>
+    </div>
+    <p class="hint" style="text-align:center">The arch is the doorway between the world of the living and the dead, crowned with a cross and hung with marigold garlands. A petal path of cempasúchil leads souls from the door to the altar. Red veladoras multiply on every level — add as many as your family would light.</p>
+  </section>
+
+  <!-- ================= PEOPLE ================= -->
+  <section aria-labelledby="people-h">
+    <div class="sec-head"><h2 id="people-h">Add your people</h2><span class="es">nuestra gente</span></div>
+    <p class="sec-sub">The heart of the ofrenda is who it's for. Add each person you're welcoming — their framed photo goes on the altar. Photos stay on your device; nothing is uploaded anywhere. Only photos of the people being honored belong on an ofrenda.</p>
+    <div class="grid2">
+      <form class="card" id="personForm">
+        <div class="field">
+          <label for="pName">Their name</label>
+          <input type="text" id="pName" required maxlength="60" placeholder="e.g. Martha Garza" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pDates">Years <span class="opt">(optional — e.g. 1950 – 2018)</span></label>
+          <input type="text" id="pDates" maxlength="30" placeholder="1950 – 2018" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pPhoto">Photo <span class="opt">(optional — stays on your device)</span></label>
+          <input type="file" id="pPhoto" accept="image/*" />
+        </div>
+        <div class="field">
+          <label for="pMemory">One memory line <span class="opt">(optional — what you miss, or what you'd say)</span></label>
+          <textarea id="pMemory" maxlength="220" placeholder="I miss your laugh at the kitchen table."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Place them on the altar</button>
+      </form>
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1.4rem">Who is being welcomed</h3>
+        <div class="people-list" id="peopleList">
+          <p class="hint" id="noPeople">No one yet. Add the first person — a parent, a grandparent, a friend, anyone you carry with you.</p>
+        </div>
+        <p class="hint">Tap a framed photo on the altar to read its memory line again. Give each person a place: their photo, a candle, and one thing they loved — that's a complete welcome.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANTRY ================= -->
+  <section aria-labelledby="pantry-h">
+    <div class="sec-head"><h2 id="pantry-h">The pantry</h2><span class="es">la despensa</span></div>
+    <p class="sec-sub">Grab food and things for your ofrenda — everything here is free, always. Tap an offering to place it on the altar; tap again to take it back. Each one carries a meaning families have handed down for generations.</p>
+    <div class="pantry" id="pantryGrid"><!-- built by script --></div>
+  </section>
+
+  <!-- ================= LIGHT A CANDLE ================= -->
+  <section aria-labelledby="candle-h">
+    <div class="sec-head"><h2 id="candle-h">Light a candle</h2><span class="es">enciende una veladora</span></div>
+    <p class="sec-sub">In many families, each candle stands for one soul who is expected home. Write a dedication, light the veladora, and it will stay lit here, gently flickering. You don't have to wait for November — light one any day you miss them.</p>
+    <div class="grid2">
+      <form class="card" id="candleForm">
+        <div class="field">
+          <label for="cFor">This candle is for</label>
+          <select id="cFor"></select>
+        </div>
+        <div class="field" id="cNameField" style="display:none">
+          <label for="cName">Their name</label>
+          <input type="text" id="cName" maxlength="60" placeholder="A name to write on the candle" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="cMsg">Your dedication <span class="opt">(optional)</span></label>
+          <textarea id="cMsg" maxlength="280" placeholder="Te extraño, Mom. The kitchen isn't the same without you."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Light this candle 🕯</button>
+        <p class="hint">One more tradition: on Oct 29–30 many families light an extra candle and set out a glass of water for the <i>almas solas</i> — the forgotten souls who have no one left to remember them. You'll find them in the list.</p>
+      </form>
+      <div>
+        <h3 style="margin:2px 0 0;font-size:1.4rem" class="serif">Candles burning now</h3>
+        <div class="lit-list" id="litList">
+          <p class="hint" id="noCandles">None yet. The first one is the hardest and the most important.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT THE TRADITION ================= -->
+  <section aria-labelledby="trad-h">
+    <div class="sec-head"><h2 id="trad-h">About the tradition</h2><span class="es">día de los muertos</span></div>
+    <p class="sec-sub">Día de los Muertos is not "Mexican Halloween" — it is a homecoming. UNESCO inscribed Mexico's Indigenous festivity dedicated to the dead on its Intangible Cultural Heritage list in 2008. Families prepare the altar in the last days of October, welcome their dead, and say farewell on November 3.</p>
+    <div class="dates">
+      <div class="date-card"><div class="d">Oct 27</div><h3>Pets are remembered</h3><p>A widely shared newer custom: a photo, their favorite treats, a toy, water, and a candle for the animals who loved us.</p></div>
+      <div class="date-card"><div class="d">Oct 28</div><h3>Those who died suddenly</h3><p>For loved ones lost tragically or in accidents, the first altars begin to appear.</p></div>
+      <div class="date-card"><div class="d">Oct 29–30</div><h3>The forgotten souls</h3><p>For the <i>almas solas</i> — souls with no one to make them an offering. An extra candle and glass of water lights their way too.</p></div>
+      <div class="date-card"><div class="d">Oct 30–31</div><h3>The altar is set</h3><p>Families finish building the ofrenda — photos and candles first, then fresh flowers, bread, and food added last.</p></div>
+      <div class="date-card"><div class="d">Nov 1</div><h3>Día de los Angelitos</h3><p>All Saints' Day — the children are welcomed with white flowers, toys, sweets, and little foods made without chile.</p></div>
+      <div class="date-card"><div class="d">Nov 2</div><h3>Día de los Difuntos</h3><p>All Souls' Day — the main day for adults: their favorite dishes and drinks, copal smoke, petal paths, and cemetery vigils.</p></div>
+      <div class="date-card"><div class="d">Nov 3</div><h3>La levantada — farewell</h3><p>The souls depart and the altar comes down. The food, its essence already enjoyed by the visitors, is shared with family and neighbors.</p></div>
+    </div>
+
+    <h3 class="serif" style="font-size:1.5rem;margin:26px 0 4px">The four elements — a complete altar</h3>
+    <p class="sec-sub" style="margin-bottom:0">The Smithsonian's National Museum of the American Latino frames the altar around the four elements of life. With these four, plus a photo and marigolds, an altar is whole.</p>
+    <div class="elements">
+      <div class="el"><b>Water · agua</b><span>A glass of water — the first thing thirsty souls seek after the long journey home.</span></div>
+      <div class="el"><b>Fire · fuego</b><span>Candles and veladoras — light, faith, and hope to guide them to their former home.</span></div>
+      <div class="el"><b>Wind · viento</b><span>Papel picado — its fluttering tissue signals the souls' arrival, and its cut holes let them pass through.</span></div>
+      <div class="el"><b>Earth · tierra</b><span>Food from the earth, above all pan de muerto — the welcome meal, dusted with sugar, shaped with bones.</span></div>
+    </div>
+    <div class="note-box"><b>A gentle note on real flames:</b> at a physical altar, keep candles in glass, away from papel picado and cloth, and never leave them burning unattended — Mexico's ISSSTE guide recommends battery LED veladoras as the safer alternative, and they're what this page uses, so your candles here can burn all night, every night.</div>
+  </section>
+
+  <!-- ================= GIFTS FOR THE LIVING ================= -->
+  <section aria-labelledby="gifts-h">
+    <div class="sec-head"><h2 id="gifts-h">Treats &amp; gifts</h2><span class="es">para los vivos</span></div>
+    <p class="sec-sub">The offerings above are always free — that's the rule of this ofrenda: give to people who are struggling, don't take from them. This small shelf is separate, for the living: handmade gifts for someone who is missing someone, made by Marli &amp; Lacy.</p>
+    <div class="gifts">
+      <div class="gift">
+        <h3>Handmade beaded bracelet</h3>
+        <div class="price">$5</div>
+        <p>One bracelet, handmade by Marli &amp; Lacy — semi-precious stone beads, made to be worn as a small reminder of somebody loved. Midnight Hematite and Moonlight Opalite styles.</p>
+        <div class="pay">
+          <a class="btn btn-primary" href="https://pay.jim.com/marlisa-angela-garza" target="_blank" rel="noopener">Pay with Jim</a>
+          <a class="btn btn-ghost" href="https://paypal.biz/inspiredpulse" target="_blank" rel="noopener">PayPal</a>
+        </div>
+      </div>
+      <div class="gift">
+        <h3>Bracelet stack of two</h3>
+        <div class="price">$10</div>
+        <p>The pair — one for you, one for the person you're holding close in your heart. Two bracelets that belong together, like the two of you.</p>
+        <div class="pay">
+          <a class="btn btn-primary" href="https://pay.jim.com/marlisa-angela-garza" target="_blank" rel="noopener">Pay with Jim</a>
+          <a class="btn btn-ghost" href="https://paypal.biz/inspiredpulse" target="_blank" rel="noopener">PayPal</a>
+        </div>
+      </div>
+      <div class="gift">
+        <h3>Cosmic Aura couples set</h3>
+        <div class="price">$20</div>
+        <p>Two matched bracelets for two people bound together — for partners, for best friends, for anyone whose person is still right here.</p>
+        <div class="pay">
+          <a class="btn btn-primary" href="https://pay.jim.com/marlisa-angela-garza" target="_blank" rel="noopener">Pay with Jim</a>
+          <a class="btn btn-ghost" href="https://paypal.biz/inspiredpulse" target="_blank" rel="noopener">PayPal</a>
+        </div>
+      </div>
+    </div>
+    <p class="hint">From the shop "Handmade by Marli &amp; Lacy." Paying opens Jim or PayPal in a new tab — mention the piece you want in the payment note.</p>
+  </section>
+
+  <!-- ================= KEEP & SHARE ================= -->
+  <section aria-labelledby="keep-h">
+    <div class="sec-head"><h2 id="keep-h">Keep your ofrenda</h2><span class="es">guárdala</span></div>
+    <p class="sec-sub">Save a picture of the altar you built, or a dedication card for one candle. And if you'd like to build a real ofrenda at home, the checklist below is the whole tradition in one page — with honest budget notes.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="dlAltar">Download my altar as an image</button>
+      <button type="button" class="btn btn-ghost" id="dlCard">Download a dedication card</button>
+      <button type="button" class="btn btn-ghost" id="dlChecklist">Download the checklist</button>
+    </div>
+    <p class="hint" id="dlHint">The dedication card uses your most recently lit candle. Everything is made right here in your browser — your photos never leave your device.</p>
+
+    <h3 class="serif" style="font-size:1.5rem;margin:28px 0 10px">Build a real one at home — the checklist</h3>
+    <ul class="checklist">
+      <li><b>A table and a cloth.</b> <span>A side table, dresser, or shelf (2–4 ft) is plenty. White cloth means purity and joy; a sarape or family textile is just as right. Raise one end with a sturdy box or crate under the cloth for a second level.</span></li>
+      <li><b>Photos of your people.</b> <span>Print 4×6 copies at a pharmacy kiosk — use copies, never irreplaceable originals near candles and water. Photos of the honorees only.</span></li>
+      <li><b>A glass of water.</b> <span>The one thing that should never be absent — for their thirst after the journey. Refresh it daily.</span></li>
+      <li><b>Light.</b> <span>One veladora per person is a beloved custom. LED veladoras are the safe choice and are recommended by Mexico's ISSSTE guide; real flame only in glass, supervised, away from paper and cloth.</span></li>
+      <li><b>Cempasúchil (marigolds).</b> <span>Fresh from a Mexican market or florist in late October — order ahead, they sell out. No fresh ones? Tissue-paper marigolds take about five minutes each, and a few fresh petals can still mark the path.</span></li>
+      <li><b>A petal path.</b> <span>Scatter petals from the door to the altar so the scent and color can guide them home.</span></li>
+      <li><b>Pan de muerto.</b> <span>From a panadería from early October. For scale: a large 16 oz loaf at H-E-B was $5.98 (price checked Dec 2, 2026 — it's seasonal and sells out by Oct 31).</span></li>
+      <li><b>Their favorite food and drink.</b> <span>Small portions are enough — mole, tamales, their soda, their coffee. The right dish is the one <i>they</i> loved. Add perishables Oct 31–Nov 1, not earlier.</span></li>
+      <li><b>Salt.</b> <span>A small dish or a cross of salt at the base — purification, so the soul can make the journey again next year.</span></li>
+      <li><b>Papel picado.</b> <span>Strung above the altar for the wind element. Handmade sets run about $9–$22, or fold and cut your own tissue paper.</span></li>
+      <li><b>Copal, if you can.</b> <span>Its smoke purifies the space and carries prayers up. If your home can't have smoke, unburned copal resin on the altar still carries the meaning.</span></li>
+      <li><b>One personal thing each.</b> <span>Their book, their hat, their glasses, a tool of their trade. This is what makes the altar <i>theirs</i>.</span></li>
+      <li><b>Say their names.</b> <span>Aloud, when you light the candles and again at the farewell on Nov 3. Naming them is the remembrance.</span></li>
+    </ul>
+    <div class="note-box"><b>Budget, honestly:</b> a first home altar — your own table and cloth, home-printed photos, paper marigolds, LED tealights, salt and water from the kitchen, one pan de muerto, and some fruit — can be built for roughly <b>$25–$60</b>. Adding fresh marigolds, bought papel picado, frames, named sugar skulls, and favorite foods brings it to roughly <b>$60–$150</b>. Shop by mid-October at Mexican markets, panaderías, dulcerías, and botánicas; the seasonal things sell out. (Estimates drawn from the sources below; prices are seasonal and vary by city.)</div>
+  </section>
+
+  <footer>
+    <p class="credit">Built by Marli Garza — Mixitup Industries, with love, for everyone missing someone.</p>
+    <p>Meanings, dates, and guidance on this page are drawn from: <a href="https://mexicoinmypocket.com/blogs/blog/how-to-build-a-day-of-the-dead-altar" target="_blank" rel="noopener">Mexico In My Pocket — How to Build a Day of the Dead Altar</a> · <a href="https://www.gob.mx/inpi/articulos/conoces-el-significado-de-los-elementos-de-una-ofrenda-de-dia-de-muertos" target="_blank" rel="noopener">INPI, Gobierno de México</a> · <a href="https://www.gob.mx/issste/articulos/ofrendas-de-dia-de-muertos-recuerdos-con-carino-con-un-toque-de-prevencion?idiom=es" target="_blank" rel="noopener">ISSSTE, Gobierno de México</a> · <a href="https://artsandculture.google.com/story/the-meaning-of-the-altar/_QUBc67lRPvBIQ" target="_blank" rel="noopener">Smithsonian National Museum of the American Latino</a> · <a href="https://artsandculture.google.com/story/mQWRb7ZeQriSIA?hl=en" target="_blank" rel="noopener">National Museum of Mexican Art</a> · <a href="https://ich.unesco.org/en/RL/indigenous-festivity-dedicated-to-the-dead-00054?RL=00054" target="_blank" rel="noopener">UNESCO Intangible Cultural Heritage</a>. Traditions vary by region and family — as long as an altar is made with love, you can't go wrong.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- state (in-memory only; nothing is stored or uploaded) ---------- */
+  var state = {
+    levels: 2,
+    people: [],          // {name, dates, memory, img}
+    candles: [],         // {name, msg}
+    offerings: { picado:true, marigolds:true, virgen:true, jesus:false, statue:false, bouquet:true, pan:false, water:false, salt:false, copal:false, skull:false, note:false, xolo:false, monarch:false, fruitbowl:false, bottles:false, serape:false, calChair:false, calDress:false, calSombrero:false },
+    food: "", drink: "", skullName: "", noteText: "",
+    papel: "multi", veladoras: 5, cross: true
+  };
+  var papelPalettes = {
+    multi:  ["#e5488c","#f59e0b","#35b5a5","#9a6bc7","#5aa7d6","#e5488c","#ffb52e","#35b5a5"],
+    rosa:   ["#e5488c","#f278a8","#e5488c","#ffb3cd","#d6336c","#f278a8","#e5488c","#ffb3cd"],
+    sol:    ["#f59e0b","#ffb52e","#e07f13","#ffd166","#f59e0b","#e07f13","#ffb52e","#ffd166"],
+    cielo:  ["#5aa7d6","#35b5a5","#7fc8e8","#2e8fb5","#5aa7d6","#35b5a5","#7fc8e8","#2e8fb5"]
+  };
+
+  /* ---------- decorative builders ---------- */
+  function buildPicado(){
+    var row = $("picadoRow"); row.innerHTML = "";
+    if(!state.offerings.picado) return;
+    var colors = papelPalettes[state.papel];
+    for(var i=0;i<8;i++){
+      var f = document.createElement("div"); f.className="flag"; f.style.background = colors[i % colors.length];
+      row.appendChild(f);
+    }
+    document.querySelectorAll("[data-drape]").forEach(function(d){
+      d.innerHTML = "";
+      for(var j=0;j<26;j++){
+        var f = document.createElement("span"); f.className = "fd-flag"; f.style.background = colors[j % colors.length];
+        d.appendChild(f);
+      }
+    });
+  }
+  function flowerSVG(size){
+    var petals = "";
+    for(var i=0;i<8;i++){
+      var a = (Math.PI/4)*i, x = 20 + 11*Math.cos(a), y = 20 + 11*Math.sin(a);
+      petals += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7.5" fill="#e07f13"/>';
+    }
+    for(var j=0;j<8;j++){
+      var a2 = (Math.PI/4)*j + Math.PI/8, x2 = 20 + 7*Math.cos(a2), y2 = 20 + 7*Math.sin(a2);
+      petals += '<circle cx="'+x2.toFixed(1)+'" cy="'+y2.toFixed(1)+'" r="5" fill="#f59e0b"/>';
+    }
+    for(var k2=0;k2<8;k2++){
+      var a3 = (Math.PI/4)*k2 + Math.PI/16, x3 = 20 + 3.6*Math.cos(a3), y3 = 20 + 3.6*Math.sin(a3);
+      petals += '<circle cx="'+x3.toFixed(1)+'" cy="'+y3.toFixed(1)+'" r="3.1" fill="#ffd166"/>';
+    }
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 40 40">'+petals+'<circle cx="20" cy="20" r="5.5" fill="#ffb52e"/><circle cx="20" cy="20" r="2.5" fill="#d96a06"/></svg>';
+  }
+  function buildMarigolds(){
+    var c = $("marigoldCluster"); c.innerHTML = flowerSVG(38)+flowerSVG(46)+flowerSVG(38);
+    function archPt(t){
+      var u = 1 - t;
+      return { x: u*u*30 + 2*u*t*280 + t*t*530, y: u*u*170 + 2*u*t*(-16) + t*t*170 };
+    }
+    var af = $("archFlowers"); var s = "";
+    var acols = ["#e07f13","#f59e0b","#ffb52e","#d96a06"];
+    for(var i=0;i<=26;i++){
+      var t = i/26, p = archPt(t);
+      var ro = 10.5 + Math.sin(i*1.7)*1.9, ri = 6 + Math.cos(i*2.1)*1.1;
+      s += '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+ro.toFixed(1)+'" fill="'+acols[i%4]+'"/><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+ri.toFixed(1)+'" fill="'+acols[(i+2)%4]+'"/><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.1" fill="#7a3c05"/>';
+      var dx = 280 - p.x, dy = 182 - p.y, len = Math.sqrt(dx*dx + dy*dy) || 1;
+      var ix = p.x + dx/len*18, iy = p.y + dy/len*18;
+      var r2 = 7.5 + Math.sin(i*2.3 + 1)*1.4;
+      s += '<circle cx="'+ix.toFixed(1)+'" cy="'+iy.toFixed(1)+'" r="'+r2.toFixed(1)+'" fill="'+acols[(i+1)%4]+'"/><circle cx="'+ix.toFixed(1)+'" cy="'+iy.toFixed(1)+'" r="4.2" fill="#ffd166"/><circle cx="'+ix.toFixed(1)+'" cy="'+iy.toFixed(1)+'" r="1.7" fill="#7a3c05"/>';
+    }
+    af.innerHTML = s;
+    var ag = $("archGarlands"); var g = "";
+    [0.30,0.40,0.50,0.60,0.70].forEach(function(t, si){
+      var p = archPt(t), L = si === 2 ? 64 : ((si === 1 || si === 3) ? 50 : 36);
+      for(var d=8; d<=L; d+=8){
+        var gx = p.x + Math.sin(d/9 + si)*2.5, gy = p.y + d;
+        g += '<circle cx="'+gx.toFixed(1)+'" cy="'+gy.toFixed(1)+'" r="3.4" fill="'+acols[(si + d/8) % 4]+'"/>';
+      }
+    });
+    ag.innerHTML = g;
+    var pp = $("petalPath"); pp.innerHTML = "";
+    for(var k=0;k<26;k++){
+      var p=document.createElement("span"); p.className="petal";
+      p.style.setProperty("--r", (Math.random()*70-35)+"deg");
+      p.style.width = (10 + Math.random()*7).toFixed(1)+"px";
+      p.style.height = (7 + Math.random()*4.5).toFixed(1)+"px";
+      p.style.opacity = (0.55 + Math.random()*0.45).toFixed(2);
+      p.style.marginLeft = (Math.random()*5 - 2.5).toFixed(1)+"px";
+      pp.appendChild(p);
+    }
+  }
+
+  /* ---------- altar rendering ---------- */
+  function initials(name){
+    var parts = name.trim().split(/\s+/);
+    return (parts[0].charAt(0) + (parts.length>1 ? parts[parts.length-1].charAt(0) : "")).toUpperCase();
+  }
+  function renderPhotos(){
+    var top = $("photosTop"), mid = $("photosMid");
+    top.innerHTML = ""; mid.innerHTML = "";
+    state.people.forEach(function(p, idx){
+      var fig = document.createElement("figure"); fig.className = "frame"; fig.tabIndex = 0;
+      var inner = "";
+      if(p.img){ inner += '<img src="'+p.img+'" alt="Photo of '+escapeHtml(p.name)+'" />'; }
+      else { inner += '<div class="noimg" aria-hidden="true">'+escapeHtml(initials(p.name))+'</div>'; }
+      inner += '<figcaption>'+escapeHtml(p.name)+(p.dates ? '<span class="yrs">'+escapeHtml(p.dates)+'</span>' : '')+'</figcaption>';
+      if(p.memory){ inner += '<span class="mem"><b>'+escapeHtml(p.name)+'</b>'+escapeHtml(p.memory)+'</span>'; }
+      fig.innerHTML = inner;
+      if(state.levels === 3 && idx >= 3){ mid.appendChild(fig); } else { top.appendChild(fig); }
+    });
+  }
+  var FOODS = {
+    tamales:{label:"Tamales", svg:'<svg width="64" height="44" viewBox="0 0 64 44"><path d="M8 34 C6 18 18 8 32 8 C46 8 58 18 56 34 C44 40 20 40 8 34Z" fill="#e5cf9e"/><path d="M14 32 C20 20 44 20 50 32" fill="none" stroke="#c9ab6d" stroke-width="3"/><path d="M32 10 L32 36" stroke="#c9ab6d" stroke-width="3"/></svg>'},
+    mole:{label:"Mole", svg:'<svg width="62" height="44" viewBox="0 0 62 44"><ellipse cx="31" cy="36" rx="28" ry="6" fill="#8a5a2b"/><path d="M6 22 L56 22 L50 36 L12 36Z" fill="#a06a33"/><ellipse cx="31" cy="22" rx="25" ry="6" fill="#4a2410"/><ellipse cx="24" cy="20" rx="7" ry="3" fill="#5d3016"/></svg>'},
+    fruit:{label:"Fruit of the season", svg:'<svg width="64" height="46" viewBox="0 0 64 46"><path d="M8 26 L56 26 L48 42 L16 42Z" fill="#8a5a2b"/><circle cx="22" cy="22" r="9" fill="#f59e0b"/><circle cx="34" cy="18" r="10" fill="#e07f13"/><circle cx="45" cy="22" r="8" fill="#ffb52e"/><path d="M34 8 C36 4 40 3 43 4 C42 8 38 10 34 8Z" fill="#4c7a3f"/></svg>'},
+    pandulce:{label:"Pan dulce", svg:'<svg width="62" height="44" viewBox="0 0 62 44"><ellipse cx="31" cy="34" rx="27" ry="7" fill="#8a5a2b"/><circle cx="20" cy="26" r="10" fill="#e8a04c"/><path d="M12 22 Q20 14 28 22 M13 28 Q20 22 27 28" stroke="#f7ecd2" stroke-width="2.4" fill="none"/><circle cx="42" cy="26" r="10" fill="#c97b8f"/><path d="M35 20 Q42 15 49 20" stroke="#f7ecd2" stroke-width="2.4" fill="none"/></svg>'},
+    calabaza:{label:"Calabaza en tacha", svg:'<svg width="60" height="44" viewBox="0 0 60 44"><ellipse cx="30" cy="35" rx="26" ry="6" fill="#8a5a2b"/><path d="M10 20 C10 12 50 12 50 20 C50 30 40 34 30 34 C20 34 10 30 10 20Z" fill="#b45f16"/><path d="M18 18 C24 14 36 14 42 18" stroke="#8a3f08" stroke-width="3" fill="none"/><rect x="27" y="6" width="6" height="8" rx="2" fill="#6d4c1e"/></svg>'},
+    chocolate:{label:"Chocolate & atole", svg:'<svg width="52" height="48" viewBox="0 0 52 48"><path d="M10 16 L42 16 L39 42 C38.6 45 13.4 45 13 42Z" fill="#a5672a"/><path d="M11 22 L41 22 L39.6 38 C39 41 13 41 12.4 38Z" fill="#5d3016"/><path d="M14 19 C20 15 26 21 32 17 C35 15 38 17 40 18" stroke="#e8c890" stroke-width="2.6" fill="none"/><path d="M42 22 C48 22 48 32 41 32" fill="none" stroke="#a5672a" stroke-width="3.4"/></svg>'}
+  };
+  var DRINKS = {
+    soda:{label:"Their favorite soda", svg:'<svg width="34" height="58" viewBox="0 0 34 58"><path d="M13 4 L21 4 L21 12 C25 15 27 19 27 26 L27 50 C27 54 24 56 17 56 C10 56 7 54 7 50 L7 26 C7 19 9 15 13 12Z" fill="rgba(190,225,255,.18)" stroke="rgba(220,240,255,.6)" stroke-width="1.5"/><path d="M8.5 28 L25.5 28 L25.5 49 C25.5 52 22 53.6 17 53.6 C12 53.6 8.5 52 8.5 49Z" fill="#7a1f1f"/><rect x="11" y="34" width="12" height="9" rx="1.5" fill="#f4ead2"/></svg>'},
+    coffee:{label:"Coffee, just how they took it", svg:'<svg width="52" height="44" viewBox="0 0 52 44"><path d="M8 14 L38 14 L35 38 C34.6 41 11.4 41 11 38Z" fill="#f4ead2"/><path d="M10 20 L36 20 L34.4 35 C34 37.6 12 37.6 11.6 35Z" fill="#3d2412"/><path d="M38 19 C45 19 45 29 37 29" fill="none" stroke="#f4ead2" stroke-width="3.4"/><path d="M17 9 C15 6 19 4 17 1 M26 9 C24 6 28 4 26 1" stroke="rgba(230,225,215,.6)" stroke-width="2" fill="none" class="smoke"/></svg>'},
+    cerveza:{label:"A cold cerveza", svg:'<svg width="36" height="58" viewBox="0 0 36 58"><path d="M13 3 L23 3 L23 10 C27 14 28 18 28 25 L28 50 C28 54 25 56 18 56 C11 56 8 54 8 50 L8 25 C8 18 9 14 13 10Z" fill="#7a4d12"/><path d="M9.5 24 L26.5 24 L26.5 49 C26.5 52 23 53.4 18 53.4 C13 53.4 9.5 52 9.5 49Z" fill="#c47f16"/><path d="M9 21 C14 17 22 17 27 21 L27 25 L9 25Z" fill="#fdf6e0"/><rect x="12" y="33" width="12" height="10" rx="1.5" fill="#f4ead2"/></svg>'},
+    tequila:{label:"Tequila / mezcal", svg:'<svg width="40" height="56" viewBox="0 0 40 56"><path d="M16 3 L24 3 L24 14 C29 17 31 21 31 28 L31 49 C31 53 27 55 20 55 C13 55 9 53 9 49 L9 28 C9 21 11 17 16 14Z" fill="rgba(255,230,170,.16)" stroke="rgba(255,230,170,.55)" stroke-width="1.5"/><path d="M10.5 30 L29.5 30 L29.5 48 C29.5 51 25 52.6 20 52.6 C15 52.6 10.5 51 10.5 48Z" fill="rgba(255,205,110,.5)"/><rect x="14" y="0.5" width="12" height="4" rx="2" fill="#8a5a2b"/></svg>'},
+    agua_fresca:{label:"Agua fresca", svg:'<svg width="42" height="56" viewBox="0 0 42 56"><path d="M8 10 L11 50 C11.4 53 14 55 21 55 C28 55 30.6 53 31 50 L34 10Z" fill="rgba(190,225,255,.16)" stroke="rgba(220,240,255,.6)" stroke-width="1.5"/><path d="M9.8 22 L32.2 22 L30.6 48 C30.2 51 27 52.6 21 52.6 C15 52.6 11.8 51 11.4 48Z" fill="rgba(229,72,140,.45)"/><ellipse cx="21" cy="22" rx="11.2" ry="2.3" fill="rgba(255,190,215,.75)"/><path d="M26 4 L19 20" stroke="#35b5a5" stroke-width="3" stroke-linecap="round"/></svg>'}
+  };
+  function foodObjHTML(){
+    var html = "";
+    if(state.food && FOODS[state.food]){ html += '<div class="obj on">'+FOODS[state.food].svg+'<span class="cap">'+FOODS[state.food].label.toLowerCase()+'</span></div>'; }
+    if(state.drink && DRINKS[state.drink]){ html += '<div class="obj on">'+DRINKS[state.drink].svg+'<span class="cap">'+DRINKS[state.drink].label.toLowerCase()+'</span></div>'; }
+    return html;
+  }
+  function renderFood(){
+    var slotId = state.levels === 3 ? "foodSlotMid" : "foodSlotBase";
+    $("foodSlotMid").innerHTML = ""; $("foodSlotBase").innerHTML = "";
+    $(slotId).innerHTML = foodObjHTML();
+  }
+  function renderOfferings(){
+    $("objPan").classList.toggle("on", state.offerings.pan);
+    $("objWater").classList.toggle("on", state.offerings.water);
+    $("objSalt").classList.toggle("on", state.offerings.salt);
+    $("objCopal").classList.toggle("on", state.offerings.copal);
+    $("objMarigolds").classList.toggle("on", state.offerings.marigolds);
+    $("objSkull").classList.toggle("on", state.offerings.skull);
+    $("objNote").classList.toggle("on", state.offerings.note);
+    $("objXolo").classList.toggle("on", state.offerings.xolo);
+    $("objVirgen").classList.toggle("on", state.offerings.virgen);
+    $("objJesus").classList.toggle("on", state.offerings.jesus);
+    $("objStatue").classList.toggle("on", state.offerings.statue);
+    $("objBouquet").classList.toggle("on", state.offerings.bouquet);
+    $("objFruit").classList.toggle("on", state.offerings.fruitbowl);
+    $("objBottles").classList.toggle("on", state.offerings.bottles);
+    $("objCalChair").classList.toggle("on", state.offerings.calChair);
+    $("objCalDress").classList.toggle("on", state.offerings.calDress);
+    $("objCalSombrero").classList.toggle("on", state.offerings.calSombrero);
+    $("serapeEl").classList.toggle("on", state.offerings.serape);
+    document.querySelectorAll("[data-drape]").forEach(function(d){ d.classList.toggle("on", state.offerings.picado); });
+    $("butterflyEl").style.display = state.offerings.monarch ? "block" : "none";
+    $("skullNameSvg").textContent = state.skullName || "";
+    if(state.noteText){ $("noteCap").textContent = state.noteText.length > 42 ? state.noteText.slice(0,42)+"…" : state.noteText; }
+    else { $("noteCap").textContent = "a note for them"; }
+    buildPicado(); renderFood();
+  }
+  function renderLevels(){
+    var tiers = $("tiersEl");
+    tiers.classList.toggle("two", state.levels === 2);
+    $("tierMid").style.display = state.levels === 3 ? "" : "none";
+    $("baseLabel").textContent = state.levels === 3 ? "Underworld · el inframundo" : "Earth · la tierra";
+    $("lvl2Btn").setAttribute("aria-pressed", state.levels === 2 ? "true" : "false");
+    $("lvl3Btn").setAttribute("aria-pressed", state.levels === 3 ? "true" : "false");
+    renderPhotos(); renderFood(); renderVeladoras();
+  }
+  function renderVeladoras(){
+    function mk(){ return '<span class="redvel" aria-hidden="true"><span class="rglass"><span class="rflame"></span></span></span>'; }
+    var n = state.veladoras;
+    var top = Math.round(n * 0.35);
+    var mid = state.levels === 3 ? Math.round(n * 0.3) : 0;
+    var base = n - top - mid;
+    function fill(id, count){ var el = $(id); if(!el) return; var h = ""; for(var i=0;i<count;i++) h += mk(); el.innerHTML = h; }
+    fill("velTop", top); fill("velMid", mid); fill("velBase", base);
+    document.querySelectorAll(".rflame").forEach(function(f){
+      f.style.animationDuration = (0.42 + Math.random()*0.38).toFixed(2) + "s";
+      f.style.animationDelay = (-Math.random()*0.8).toFixed(2) + "s";
+    });
+  }
+  function renderCandles(){
+    var row = $("candleRow");
+    row.querySelectorAll(".veladora").forEach(function(el){ el.remove(); });
+    $("candleEmpty").style.display = state.candles.length ? "none" : "";
+    state.candles.forEach(function(c){
+      var d = document.createElement("div"); d.className = "veladora";
+      d.innerHTML = '<div class="glass"><div class="flame"></div></div><div class="wickname">'+escapeHtml(c.name)+'</div>';
+      var fl = d.querySelector(".flame");
+      fl.style.animationDuration = (0.44 + Math.random()*0.34).toFixed(2) + "s";
+      fl.style.animationDelay = (-Math.random()*0.7).toFixed(2) + "s";
+      row.appendChild(d);
+    });
+    var list = $("litList"); list.innerHTML = "";
+    if(!state.candles.length){ list.innerHTML = '<p class="hint">None yet. The first one is the hardest and the most important.</p>'; return; }
+    state.candles.slice().reverse().forEach(function(c){
+      var card = document.createElement("div"); card.className = "lit-card";
+      card.innerHTML = '<div class="mini-flame" aria-hidden="true"></div><div><h3>For '+escapeHtml(c.name)+'</h3>' +
+        (c.msg ? '<p>“'+escapeHtml(c.msg)+'”</p>' : '<p> lit in silence, which also says everything.</p>') +
+        '<p class="when">Lit '+escapeHtml(c.when)+'</p></div>';
+      list.appendChild(card);
+    });
+  }
+  function escapeHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+
+  /* ---------- pantry ---------- */
+  var PANTRY = [
+    { key:"picado", name:'Papel picado', es:'the wind', icon:'<svg width="46" height="40" viewBox="0 0 46 40"><rect x="2" y="4" width="12" height="17" fill="#e5488c"/><rect x="17" y="4" width="12" height="17" fill="#35b5a5"/><rect x="32" y="4" width="12" height="17" fill="#f59e0b"/><path d="M0 2 L46 2" stroke="#cdb694" stroke-width="2"/><g fill="#160f0a"><circle cx="8" cy="11" r="2.4"/><rect x="21" y="8" width="4" height="6"/><circle cx="38" cy="11" r="2.4"/></g><path d="M2 21 l3 3 3-3 3 3 3-3 M17 21 l3 3 3-3 3 3 3-3 M32 21 l3 3 3-3 3 3 3-3" stroke="rgba(0,0,0,.25)" fill="none"/></svg>',
+      meaning:"Cut tissue banners for the wind element. Their fluttering signals the souls' arrival; the holes let them pass through. Yellow for purity, purple for mourning.",
+      extra:'<div class="swatches" role="group" aria-label="Papel picado colors">'+
+        '<button type="button" class="swatch" data-papel="multi" aria-pressed="true" style="background:conic-gradient(#e5488c 0 25%,#f59e0b 0 50%,#35b5a5 0 75%,#9a6bc7 0)" aria-label="Mixed colors"></button>'+
+        '<button type="button" class="swatch" data-papel="rosa" aria-pressed="false" style="background:#e5488c" aria-label="Rosa mexicano"></button>'+
+        '<button type="button" class="swatch" data-papel="sol" aria-pressed="false" style="background:#f59e0b" aria-label="Marigold gold"></button>'+
+        '<button type="button" class="swatch" data-papel="cielo" aria-pressed="false" style="background:#35b5a5" aria-label="Sky teal"></button></div>' },
+    { key:"virgen", name:'Virgen de Guadalupe', es:'la Morenita', icon:'<svg width="30" height="38" viewBox="0 0 120 146"><ellipse cx="60" cy="76" rx="55" ry="69" fill="#e8a33d"/><path d="M60 16 C42 28 35 58 37 92 C39 120 47 136 60 138 C73 136 81 120 83 92 C85 58 78 28 60 16Z" fill="#2f7d8c"/><path d="M60 40 C51 66 49 104 53 134 L67 134 C71 104 69 66 60 40Z" fill="#c94f6d"/><circle cx="60" cy="29" r="11" fill="#eec39b"/></svg>',
+      meaning:"La Morenita, framed at the heart of the top level — in the big family altars she watches over everything below. A devotion, never a requirement: place her as your family does." },
+    { key:"jesus", name:'Sagrado Corazón', es:'framed Jesús', icon:'<svg width="30" height="38" viewBox="0 0 84 104"><circle cx="42" cy="21" r="14" fill="none" stroke="#e3b959" stroke-width="4"/><circle cx="42" cy="22" r="9" fill="#eec39b"/><path d="M42 34 C30 44 26 70 27 100 L57 100 C58 70 54 44 42 34Z" fill="#a52a2a"/><path d="M42 60 C36 52 27 58 29 66 C31 73 42 80 42 80 C42 80 53 73 55 66 C57 58 48 52 42 60Z" fill="#d42a2a"/></svg>',
+      meaning:"A framed image of the Sacred Heart of Jesús — many altars set him beside the Virgen on the top level, the two of them welcoming everyone home." },
+    { key:"statue", name:'Standing Virgencita', es:'la estatua', icon:'<svg width="26" height="40" viewBox="0 0 72 124"><path d="M36 8 C22 18 17 44 19 74 C20 98 26 110 36 111 C46 110 52 98 53 74 C55 44 50 18 36 8Z" fill="#5aa7d6"/><path d="M36 30 C29 52 28 84 31 108 L41 108 C44 84 43 52 36 30Z" fill="#f4ead2"/><circle cx="36" cy="17" r="8" fill="#eec39b"/></svg>',
+      meaning:"A small standing Virgen among the candles, like the statues families keep on the middle level of a crowded home altar." },
+    { key:"bouquet", name:'Marigold bouquets', es:'ramos en floreros', icon:'<svg width="40" height="42" viewBox="0 0 64 72"><g><circle cx="22" cy="14" r="5" fill="#e07f13"/><circle cx="22" cy="15" r="3.4" fill="#ffb52e"/></g><g><circle cx="32" cy="10" r="5.4" fill="#f59e0b"/><circle cx="32" cy="11" r="3.6" fill="#ffd166"/></g><g><circle cx="42" cy="14" r="5" fill="#e07f13"/><circle cx="42" cy="15" r="3.4" fill="#ffb52e"/></g><path d="M24 38 L40 38 L37 66 C36.6 70 27.4 70 27 66Z" fill="#35b5a5"/></svg>',
+      meaning:"Marigolds gathered in a vase on the altar — more flowers, more scent, more golden light for the path home." },
+    { key:"fruitbowl", name:'Fruit bowl', es:'fruta de la temporada', icon:'<svg width="46" height="34" viewBox="0 0 64 46"><path d="M8 26 L56 26 L48 42 L16 42Z" fill="#8a5a2b"/><circle cx="20" cy="22" r="9" fill="#f59e0b"/><circle cx="32" cy="17" r="9" fill="#c22f2f"/><circle cx="44" cy="21" r="9" fill="#e07f13"/></svg>',
+      meaning:"Oranges and apples of the season — the earth's sweetness, shared. On the big public altars, fruit spills out of bowls and baskets beside the bread." },
+    { key:"bottles", name:'Little bottles', es:'botellitas', icon:'<svg width="44" height="36" viewBox="0 0 64 52"><path d="M10 14 L16 14 L16 20 C19 22 20 25 20 29 L20 47 C20 50 8 50 8 47 L8 29 C8 25 9 22 12 20 L12 14Z" fill="#3f6b35"/><path d="M27 10 L34 10 L34 17 C37 19 38 22 38 27 L38 47 C38 50.5 24 50.5 24 47 L24 27 C24 22 25 19 28 17 L28 10Z" fill="#c47f16"/><path d="M45 15 L51 15 L51 21 C54 23 55 26 55 30 L55 47 C55 50 43 50 43 47 L43 30 C43 26 44 23 47 21 L47 15Z" fill="rgba(190,225,255,.35)"/></svg>',
+      meaning:"Little bottles tucked along the levels — water, their drink, a taste of home — the way crowded family altars nestle them between the candles." },
+    { key:"serape", name:'Sarape runner', es:'el sarape', icon:'<svg width="46" height="30" viewBox="0 0 46 30"><rect x="1" y="4" width="44" height="22" fill="#b3312c"/><rect x="9" y="4" width="5" height="22" fill="#e8a33d"/><rect x="18" y="4" width="8" height="22" fill="#2e7d6b"/><rect x="29" y="4" width="3" height="22" fill="#f3e7d3"/><rect x="35" y="4" width="7" height="22" fill="#7a3ea8"/></svg>',
+      meaning:"A woven sarape along the front edge of the altar — color, warmth, and home underneath everything else." },
+    { key:"calChair", name:'Calavera in a chair', es:'el invitado', icon:'<svg width="34" height="40" viewBox="0 0 84 100"><rect x="6" y="14" width="6" height="66" fill="#7a4d22"/><path d="M24 42 L44 42 L46 64 L22 64Z" fill="#2b2b33"/><circle cx="34" cy="27" r="14" fill="#f4ead2"/><circle cx="29" cy="26" r="3.6" fill="#241708"/><circle cx="39" cy="26" r="3.6" fill="#241708"/><path d="M22 64 L54 64 L54 71 L22 71Z" fill="#2b2b33"/></svg>',
+      meaning:"A calavera guest, seated and dressed for the visit. The skeletons at a big ofrenda aren't scary — they're family, come home and sitting a while." },
+    { key:"calDress", name:'Calavera in a dress', es:'la invitada', icon:'<svg width="34" height="40" viewBox="0 0 84 100"><path d="M42 40 L23 92 L61 92Z" fill="#e5488c"/><circle cx="42" cy="25" r="14" fill="#f4ead2"/><circle cx="37" cy="24" r="3.6" fill="#241708"/><circle cx="47" cy="24" r="3.6" fill="#241708"/><circle cx="38" cy="9" r="3.6" fill="#f59e0b"/><circle cx="46" cy="9" r="3.6" fill="#e07f13"/></svg>',
+      meaning:"A calavera in her best dress, marigolds in her hair — death dressed up and welcomed like an honored guest." },
+    { key:"calSombrero", name:'Calavera with sombrero', es:'el de sombrero', icon:'<svg width="38" height="40" viewBox="0 0 88 96"><ellipse cx="44" cy="20" rx="35" ry="8" fill="#e5cf9e"/><circle cx="44" cy="38" r="13" fill="#f4ead2"/><circle cx="39.5" cy="37" r="3.2" fill="#241708"/><circle cx="48.5" cy="37" r="3.2" fill="#241708"/><path d="M30 54 L58 54 L60 78 L28 78Z" fill="#f4ead2"/></svg>',
+      meaning:"A calavera in a sombrero, seated by the bread. Playful, yes — and completely reverent: this is exactly how the big altars do it." },
+    { key:"marigolds", name:'Cempasúchil', es:'marigolds', icon: flowerSVG(44),
+      meaning:"The flor de muerto — “twenty flowers” in Nahuatl. Its sun-bright color and musky scent guide the souls home. Petals are scattered as a path from the door." },
+    { key:"pan", name:'Pan de muerto', es:'bread of the dead', icon:'<svg width="52" height="38" viewBox="0 0 66 48"><ellipse cx="33" cy="32" rx="29" ry="13" fill="#d99a3d"/><ellipse cx="33" cy="28" rx="29" ry="13" fill="#eda93f"/><g stroke="#c47f24" stroke-width="4" stroke-linecap="round"><path d="M14 22 L26 33 M52 22 L40 33 M33 16 L33 30"/></g><circle cx="33" cy="21" r="6" fill="#f2bc55"/></svg>',
+      meaning:"Sweet bread baked only for this season — round like a skull, crossed with bone-shaped strips, dusted with sugar. The earth element, and the heart of the welcome meal." },
+    { key:"water", name:'Glass of water', es:'agua', icon:'<svg width="32" height="42" viewBox="0 0 40 56"><path d="M7 8 L10 50 C10.4 53 13 55 20 55 C27 55 29.6 53 30 50 L33 8Z" fill="rgba(190,225,255,.20)" stroke="rgba(220,240,255,.65)" stroke-width="1.6"/><path d="M8.6 20 L31.4 20 L29.8 48 C29.4 51 26 52.6 20 52.6 C14 52.6 10.6 51 10.2 48Z" fill="rgba(120,190,245,.55)"/></svg>',
+      meaning:"The first thing thirsty souls seek after the long journey. Guides say water should never be absent from an ofrenda." },
+    { key:"salt", name:'Salt', es:'sal', icon:'<svg width="46" height="32" viewBox="0 0 52 36"><path d="M6 18 L46 18 L41 32 C40 34 12 34 11 32Z" fill="#8a5a2b"/><ellipse cx="26" cy="18" rx="20" ry="4.5" fill="#a06a33"/><path d="M14 15 C18 8 34 8 38 15 C30 12 22 12 14 15Z" fill="#fdfaf2"/></svg>',
+      meaning:"Purification — it keeps the soul safe on the round trip, so they can return again next year. Often placed in a small dish or a cross." },
+    { key:"copal", name:'Copal incense', es:'copal', icon:'<svg width="42" height="42" viewBox="0 0 54 62"><g fill="none" stroke="rgba(230,225,215,.75)" stroke-width="2.6" stroke-linecap="round"><path d="M21 26 C17 19 25 15 21 7"/><path d="M28 27 C24 19 33 15 28 6"/><path d="M35 26 C31 19 39 15 35 8"/></g><path d="M10 34 L44 34 L38 50 L16 50Z" fill="#5d4126"/><ellipse cx="27" cy="34" rx="17" ry="4" fill="#7a5836"/><circle cx="25" cy="33" r="2.6" fill="#ff8c2e"/><circle cx="31" cy="32" r="2.2" fill="#ffb52e"/></svg>',
+      meaning:"Pre-Hispanic resin whose smoke purifies the space, clears away bad spirits, and carries prayers upward so the soul can enter safely." },
+    { key:"skull", name:'Sugar skull', es:'calavera de azúcar', icon:'<svg width="38" height="42" viewBox="0 0 62 70"><path d="M31 3 C15 3 6 15 6 29 C6 40 11 46 16 50 L16 60 C16 64 19 66 23 66 L39 66 C43 66 46 64 46 60 L46 50 C51 46 56 40 56 29 C56 15 47 3 31 3Z" fill="#f4ead2"/><ellipse cx="20" cy="30" rx="6.5" ry="8" fill="#241708"/><ellipse cx="42" cy="30" rx="6.5" ry="8" fill="#241708"/><path d="M31 38 L26.5 48 L35.5 48Z" fill="#241708"/><circle cx="20" cy="30" r="10.5" fill="none" stroke="#e5488c" stroke-width="2"/><circle cx="42" cy="30" r="10.5" fill="none" stroke="#35b5a5" stroke-width="2"/></svg>',
+      meaning:"Molded sugar, decorated with bright icing — death met with sweetness and a smile. The honoree's name is written on the forehead. Type a name and it appears on the skull.",
+      extra:'<label class="sr-only" for="skullNameInput">Name for the sugar skull</label><input type="text" id="skullNameInput" aria-label="Name for the sugar skull" maxlength="18" placeholder="Name on the forehead…" autocomplete="off" />' },
+    { key:"food", name:'Their favorite food', es:'su comida favorita', icon:'<svg width="48" height="38" viewBox="0 0 64 44"><path d="M8 34 C6 18 18 8 32 8 C46 8 58 18 56 34 C44 40 20 40 8 34Z" fill="#e5cf9e"/><path d="M14 32 C20 20 44 20 50 32" fill="none" stroke="#c9ab6d" stroke-width="3"/><path d="M32 10 L32 36" stroke="#c9ab6d" stroke-width="3"/></svg>',
+      meaning:"The welcome meal — the dish they loved most. Souls take the essence and aroma, which is why families say the food loses its flavor afterward.",
+      extra:'<label class="sr-only" for="foodSelect">Choose a favorite food</label><select id="foodSelect" aria-label="Choose a favorite food"><option value="">Choose a dish…</option><option value="tamales">Tamales</option><option value="mole">Mole</option><option value="fruit">Fruit of the season</option><option value="pandulce">Pan dulce</option><option value="calabaza">Calabaza en tacha (candied pumpkin)</option><option value="chocolate">Chocolate &amp; atole</option></select>', toggle:false },
+    { key:"drink", name:'Their favorite drink', es:'su bebida', icon:'<svg width="30" height="42" viewBox="0 0 34 58"><path d="M13 4 L21 4 L21 12 C25 15 27 19 27 26 L27 50 C27 54 24 56 17 56 C10 56 7 54 7 50 L7 26 C7 19 9 15 13 12Z" fill="rgba(190,225,255,.18)" stroke="rgba(220,240,255,.6)" stroke-width="1.5"/><path d="M8.5 28 L25.5 28 L25.5 49 C25.5 52 22 53.6 17 53.6 C12 53.6 8.5 52 8.5 49Z" fill="#7a1f1f"/><rect x="11" y="34" width="12" height="9" rx="1.5" fill="#f4ead2"/></svg>',
+      meaning:"Set beside the water: their soda, their coffee, a cold cerveza, a shot of tequila — whatever says “we saved your seat.”",
+      extra:'<label class="sr-only" for="drinkSelect">Choose a favorite drink</label><select id="drinkSelect" aria-label="Choose a favorite drink"><option value="">Choose a drink…</option><option value="soda">Their favorite soda</option><option value="coffee">Coffee, just how they took it</option><option value="cerveza">A cold cerveza</option><option value="tequila">Tequila / mezcal</option><option value="agua_fresca">Agua fresca</option></select>', toggle:false },
+    { key:"note", name:'A personal item', es:'un recuerdo', icon:'<svg width="46" height="38" viewBox="0 0 58 46"><rect x="3" y="3" width="52" height="40" rx="3" fill="#f7ecd2" transform="rotate(-3 29 23)"/><g stroke="#b09a6d" stroke-width="2"><path d="M12 15 L45 13 M12 23 L45 21 M12 31 L36 30"/></g><path d="M44 33 l7 -2 -2 7 -6 1z" fill="#e5488c"/></svg>',
+      meaning:"Their book, their hat, their glasses, a tool of their trade — or here, a note card in your own words. This is what makes the altar theirs.",
+      extra:'<label class="sr-only" for="noteInput">Your note</label><input type="text" id="noteInput" aria-label="Your note" maxlength="90" placeholder="Write a line for them…" autocomplete="off" />' },
+    { key:"xolo", name:'Xoloitzcuintle', es:'the guide dog', icon:'<svg width="52" height="38" viewBox="0 0 72 52"><path d="M14 30 L10 14 L17 24 C24 17 38 14 48 19 L60 12 L58 22 C63 27 63 34 58 38 L56 48 L50 48 L49 40 L26 40 L24 48 L18 48 L17 38 C14 36 13 33 14 30Z" fill="#8a6a4d"/><circle cx="57" cy="19" r="2" fill="#160f0a"/></svg>',
+      meaning:"The Mexican hairless dog who, in pre-Hispanic belief, helps souls cross the river on the last step of the journey to Mictlán — a faithful guide." },
+    { key:"monarch", name:'Monarch butterfly', es:'mariposa monarca', icon:'<svg width="44" height="34" viewBox="0 0 44 34"><g fill="#e07b24"><ellipse cx="11" cy="11" rx="10" ry="7" transform="rotate(-28 11 11)"/><ellipse cx="33" cy="11" rx="10" ry="7" transform="rotate(28 33 11)"/><ellipse cx="12" cy="24" rx="8" ry="5.5" transform="rotate(24 12 24)"/><ellipse cx="32" cy="24" rx="8" ry="5.5" transform="rotate(-24 32 24)"/></g><rect x="20.6" y="6" width="2.8" height="22" rx="1.4" fill="#2b1a0c"/></svg>',
+      meaning:"In Michoacán's Purépecha tradition, the monarchs arriving in autumn are the souls of the dead coming home. A personal accent, not a requirement." }
+  ];
+
+  function buildPantry(){
+    var grid = $("pantryGrid");
+    PANTRY.forEach(function(item){
+      var isToggle = item.toggle !== false;
+      var card = document.createElement("div"); card.className = "offering-card";
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "offering"; btn.id = "off-" + item.key;
+      if(isToggle){ btn.setAttribute("aria-pressed", state.offerings[item.key] ? "true" : "false"); }
+      btn.innerHTML = '<span class="ic">'+item.icon+'</span><span class="nm">'+item.name+' <span class="es">· '+item.es+'</span></span><span class="mean">'+item.meaning+'</span>' +
+        (isToggle ? '<span class="state">'+(state.offerings[item.key] ? "On the altar" : "Tap to place")+'</span>' : '<span class="state">Choose below</span>');
+      btn.addEventListener("click", function(){
+        if(!isToggle) return;
+        state.offerings[item.key] = !state.offerings[item.key];
+        btn.setAttribute("aria-pressed", state.offerings[item.key] ? "true" : "false");
+        btn.querySelector(".state").textContent = state.offerings[item.key] ? "On the altar" : "Tap to place";
+        renderOfferings();
+      });
+      card.appendChild(btn);
+      if(item.extra){
+        var ex = document.createElement("div"); ex.style.marginTop = "8px"; ex.innerHTML = item.extra;
+        ex.addEventListener("click", function(e){ e.stopPropagation(); });
+        card.appendChild(ex);
+      }
+      grid.appendChild(card);
+    });
+    // wire extras
+    document.querySelectorAll(".swatch").forEach(function(sw){
+      sw.addEventListener("click", function(){
+        state.papel = sw.getAttribute("data-papel");
+        if(!state.offerings.picado){ $("off-picado").click(); }
+        document.querySelectorAll(".swatch").forEach(function(s){ s.setAttribute("aria-pressed", s === sw ? "true" : "false"); });
+        buildPicado();
+      });
+    });
+    var sn = $("skullNameInput");
+    if(sn){ sn.addEventListener("input", function(){
+      state.skullName = sn.value;
+      if(sn.value && !state.offerings.skull){ $("off-skull").click(); }
+      $("skullNameSvg").textContent = state.skullName;
+    }); }
+    var fs = $("foodSelect");
+    if(fs){ fs.addEventListener("change", function(){ state.food = fs.value; renderFood(); }); }
+    var ds = $("drinkSelect");
+    if(ds){ ds.addEventListener("change", function(){ state.drink = ds.value; renderFood(); }); }
+    var ni = $("noteInput");
+    if(ni){ ni.addEventListener("input", function(){
+      state.noteText = ni.value;
+      if(ni.value && !state.offerings.note){ $("off-note").click(); }
+      renderOfferings();
+    }); }
+  }
+
+  /* ---------- people ---------- */
+  var pendingImg = "";
+  $("pPhoto").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if(!file){ pendingImg = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function(){ pendingImg = String(reader.result || ""); };
+    reader.readAsDataURL(file);
+  });
+  function renderPeopleList(){
+    var list = $("peopleList"); list.innerHTML = "";
+    if(!state.people.length){
+      list.innerHTML = '<p class="hint">No one yet. Add the first person — a parent, a grandparent, a friend, anyone you carry with you.</p>';
+    }
+    state.people.forEach(function(p, idx){
+      var chip = document.createElement("span"); chip.className = "person-chip";
+      chip.innerHTML = "<span>"+escapeHtml(p.name)+"</span>";
+      var rm = document.createElement("button"); rm.type = "button"; rm.setAttribute("aria-label", "Remove "+p.name); rm.textContent = "×";
+      rm.addEventListener("click", function(){
+        state.people.splice(idx, 1);
+        renderPeopleList(); renderPhotos(); renderCandleOptions();
+      });
+      chip.appendChild(rm); list.appendChild(chip);
+    });
+  }
+  $("personForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("pName").value.trim();
+    if(!name) return;
+    state.people.push({ name:name, dates:$("pDates").value.trim(), memory:$("pMemory").value.trim(), img:pendingImg });
+    pendingImg = "";
+    this.reset();
+    renderPeopleList(); renderPhotos(); renderCandleOptions();
+  });
+
+  /* ---------- candles ---------- */
+  function renderCandleOptions(){
+    var sel = $("cFor"); var cur = sel.value;
+    sel.innerHTML = "";
+    state.people.forEach(function(p, i){
+      var o = document.createElement("option"); o.value = "person:" + i; o.textContent = p.name; sel.appendChild(o);
+    });
+    var o1 = document.createElement("option"); o1.value = "custom"; o1.textContent = "Someone else I miss…"; sel.appendChild(o1);
+    var o2 = document.createElement("option"); o2.value = "almas"; o2.textContent = "An alma sola — a forgotten soul"; sel.appendChild(o2);
+    var keep = false;
+    if(cur && cur.indexOf("person:") === 0 && parseInt(cur.slice(7), 10) < state.people.length) keep = true;
+    if(keep){ sel.value = cur; }
+    else if(state.people.length){ sel.value = "person:0"; }
+    else if(cur){ sel.value = cur; }
+    $("cNameField").style.display = sel.value === "custom" ? "" : "none";
+  }
+  $("cFor").addEventListener("change", function(){
+    $("cNameField").style.display = this.value === "custom" ? "" : "none";
+  });
+  $("candleForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = $("cFor").value, name = "";
+    if(v.indexOf("person:") === 0){ name = state.people[parseInt(v.slice(7), 10)].name; }
+    else if(v === "almas"){ name = "Un alma sola"; }
+    else { name = $("cName").value.trim() || "Someone I miss"; }
+    var now = new Date();
+    var when = now.toLocaleDateString(undefined, { month:"long", day:"numeric", year:"numeric" });
+    state.candles.push({ name:name, msg:$("cMsg").value.trim(), when:when });
+    $("cMsg").value = ""; $("cName").value = "";
+    renderCandles();
+    document.getElementById("altarStage").scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+
+  /* ---------- level / arch / petal controls ---------- */
+  $("lvl2Btn").addEventListener("click", function(){ state.levels = 2; renderLevels(); });
+  $("lvl3Btn").addEventListener("click", function(){ state.levels = 3; renderLevels(); });
+  $("archToggle").addEventListener("click", function(){
+    var on = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    $("archEl").classList.toggle("on", on);
+  });
+  $("petalToggle").addEventListener("click", function(){
+    var on = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    $("petalPath").classList.toggle("on", on);
+    if(on && !state.offerings.marigolds){ $("off-marigolds").click(); }
+  });
+  $("crossToggle").addEventListener("click", function(){
+    var on = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    state.cross = on;
+    $("archCross").style.display = on ? "" : "none";
+    if(on && !$("archEl").classList.contains("on")){ $("archToggle").click(); }
+  });
+  $("addVel").addEventListener("click", function(){
+    if(state.veladoras < 14){ state.veladoras++; renderVeladoras(); }
+  });
+
+  /* ---------- downloads ---------- */
+  function saveCanvas(canvas, filename){
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png"); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+    var words = String(text).split(/\s+/), lines = [], line = "";
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; } else { line = test; }
+    });
+    if(line) lines.push(line);
+    lines.slice(0, maxLines || 99).forEach(function(l, i){ ctx.fillText(l, x, y + i * lineHeight); });
+    return Math.min(lines.length, maxLines || 99);
+  }
+  function drawFlame(ctx, x, y, s){
+    var g = ctx.createRadialGradient(x, y, 2, x, y, 34 * s);
+    g.addColorStop(0, "rgba(255,190,80,.55)"); g.addColorStop(1, "rgba(255,190,80,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 34 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffcf6e";
+    ctx.beginPath(); ctx.ellipse(x, y, 7 * s, 13 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff7dd";
+    ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 3.4 * s, 6.5 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(120,165,255,.85)";
+    ctx.beginPath(); ctx.ellipse(x, y + 10.5 * s, 3 * s, 4.6 * s, 0, 0, 7); ctx.fill();
+  }
+  function drawMarigold(ctx, x, y, r){
+    ctx.fillStyle = "#e07f13";
+    for(var i=0;i<8;i++){ var a = Math.PI/4*i; ctx.beginPath(); ctx.arc(x + r*0.62*Math.cos(a), y + r*0.62*Math.sin(a), r*0.52, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#f59e0b";
+    for(var j=0;j<8;j++){ var a2 = Math.PI/4*j + Math.PI/8; ctx.beginPath(); ctx.arc(x + r*0.38*Math.cos(a2), y + r*0.38*Math.sin(a2), r*0.34, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#ffb52e"; ctx.beginPath(); ctx.arc(x, y, r*0.45, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffd166";
+    for(var k=0;k<8;k++){ var a3 = Math.PI/4*k + Math.PI/16; ctx.beginPath(); ctx.arc(x + r*0.18*Math.cos(a3), y + r*0.18*Math.sin(a3), r*0.15, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#d96a06"; ctx.beginPath(); ctx.arc(x, y, r*0.13, 0, 7); ctx.fill();
+  }
+  /* ---------- rich altar drawing for the keepsake download ---------- */
+  function flagPath(ctx, x, y, w, h){
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h * 0.8);
+    for(var k = 7; k >= 0; k--){
+      ctx.lineTo(x + w * (k + 0.5) / 8, y + h);
+      ctx.lineTo(x + w * k / 8, y + h * 0.8);
+    }
+    ctx.closePath();
+  }
+  function drawFlagRow(ctx, x, y, count, fw, fh, gap, cols){
+    for(var i = 0; i < count; i++){
+      var fx = x + i * (fw + gap);
+      ctx.fillStyle = "rgba(0,0,0,.30)";
+      flagPath(ctx, fx + 1.5, y + 3.5, fw, fh); ctx.fill();
+      ctx.fillStyle = cols[i % cols.length];
+      flagPath(ctx, fx, y, fw, fh); ctx.fill();
+      ctx.save();
+      flagPath(ctx, fx, y, fw, fh); ctx.clip();
+      ctx.fillStyle = "rgba(22,15,10,.30)";
+      for(var dy = y + 10; dy < y + fh - 12; dy += 9){
+        for(var dx2 = fx + 8; dx2 < fx + fw - 5; dx2 += 9){
+          ctx.beginPath(); ctx.arc(dx2 + ((dy / 9) % 2) * 4, dy, 1.7, 0, 7); ctx.fill();
+        }
+      }
+      var sheen = ctx.createLinearGradient(fx, y, fx + fw, y + fh);
+      sheen.addColorStop(0, "rgba(255,255,255,.13)"); sheen.addColorStop(0.5, "rgba(255,255,255,0)"); sheen.addColorStop(1, "rgba(0,0,0,.10)");
+      ctx.fillStyle = sheen; ctx.fillRect(fx, y, fw, fh);
+      ctx.restore();
+      ctx.strokeStyle = "rgba(22,15,10,.4)"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+      ctx.strokeRect(fx + 6, y + 6, fw - 12, fh - 16);
+      ctx.setLineDash([]);
+    }
+  }
+  function capC(ctx, text, y){
+    ctx.fillStyle = "#cdb694"; ctx.font = '600 12px "Karla", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText(text, 0, y || -3);
+  }
+  function smallFlame(ctx, x, y, s){
+    var g = ctx.createRadialGradient(x, y, 1, x, y, 26 * s);
+    g.addColorStop(0, "rgba(255,190,80,.5)"); g.addColorStop(1, "rgba(255,190,80,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 26 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffcf6e"; ctx.beginPath(); ctx.ellipse(x, y, 6 * s, 12 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff7dd"; ctx.beginPath(); ctx.ellipse(x, y + 3.5 * s, 3 * s, 6 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(120,165,255,.85)"; ctx.beginPath(); ctx.ellipse(x, y + 9.5 * s, 2.6 * s, 4 * s, 0, 0, 7); ctx.fill();
+  }
+  function drawRedVelC(ctx, ox){
+    ctx.save(); ctx.translate(ox, 0);
+    var gg0 = ctx.createRadialGradient(0, -20, 2, 0, -20, 34);
+    gg0.addColorStop(0, "rgba(255,150,60,.30)"); gg0.addColorStop(1, "rgba(255,150,60,0)");
+    ctx.fillStyle = gg0; ctx.beginPath(); ctx.arc(0, -20, 34, 0, 7); ctx.fill();
+    var g = ctx.createLinearGradient(0, -34, 0, 0);
+    g.addColorStop(0, "rgba(255,130,120,.85)"); g.addColorStop(0.6, "rgba(196,30,30,.9)"); g.addColorStop(1, "rgba(150,16,16,.95)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(-11, -32, 22, 32, 3); } else { ctx.rect(-11, -32, 22, 32); }
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,160,150,.55)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.30)"; ctx.fillRect(-8, -29, 3.5, 24);
+    ctx.fillStyle = "rgba(255,205,120,.5)"; ctx.beginPath(); ctx.ellipse(0, -5, 8, 3.6, 0, 0, 7); ctx.fill();
+    smallFlame(ctx, 0, -40, 0.62);
+    ctx.strokeStyle = "rgba(235,230,220,.28)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, -52); ctx.bezierCurveTo(-3, -58, 3, -62, 0, -68); ctx.stroke();
+    ctx.restore();
+  }
+  function drawVirgenC(ctx){
+    var w = 98, h = 120, x = -w / 2, y = -16 - h;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 13; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = "#120b06"; ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+    ctx.restore();
+    ctx.strokeStyle = "#e3b959"; ctx.lineWidth = 5; ctx.strokeRect(x - 4, y - 4, w + 8, h + 8);
+    ctx.fillStyle = "#1d1209"; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#c47f16"; ctx.beginPath(); ctx.ellipse(0, y + h * 0.52, 41, 57, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e8a33d"; ctx.beginPath(); ctx.ellipse(0, y + h * 0.52, 34, 49, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2f7d8c";
+    ctx.beginPath(); ctx.moveTo(0, y + 20);
+    ctx.quadraticCurveTo(x + 12, y + 60, x + 15, y + h - 4);
+    ctx.lineTo(x + w - 15, y + h - 4);
+    ctx.quadraticCurveTo(x + w - 12, y + 60, 0, y + 20); ctx.fill();
+    ctx.fillStyle = "#ffd166";
+    [[-14, 44], [14, 44], [-19, 76], [19, 76], [-9, 106], [9, 106]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], y + p[1], 2.1, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#c94f6d";
+    ctx.beginPath(); ctx.moveTo(0, y + 38);
+    ctx.quadraticCurveTo(-9, y + 84, -6, y + h - 6); ctx.lineTo(6, y + h - 6);
+    ctx.quadraticCurveTo(9, y + 84, 0, y + 38); ctx.fill();
+    ctx.fillStyle = "#eec39b"; ctx.beginPath(); ctx.arc(0, y + 27, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3a2410"; ctx.beginPath(); ctx.arc(0, y + 24, 11, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    capC(ctx, "Virgen de Guadalupe");
+  }
+  function drawJesusC(ctx){
+    var w = 54, h = 78, x = -w / 2, y = -16 - h;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#120b06"; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.restore();
+    ctx.strokeStyle = "#e3b959"; ctx.lineWidth = 3.5; ctx.strokeRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.fillStyle = "#241708"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#e3b959"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, y + 16, 12, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#eec39b"; ctx.beginPath(); ctx.arc(0, y + 17, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#4a2c14"; ctx.fillRect(-8, y + 8, 16, 7);
+    ctx.fillStyle = "#a52a2a";
+    ctx.beginPath(); ctx.moveTo(0, y + 28);
+    ctx.quadraticCurveTo(-16, y + 44, -15, y + h - 2); ctx.lineTo(15, y + h - 2);
+    ctx.quadraticCurveTo(16, y + 44, 0, y + 28); ctx.fill();
+    ctx.fillStyle = "#d42a2a";
+    ctx.beginPath(); ctx.moveTo(0, y + 62);
+    ctx.bezierCurveTo(-12, y + 48, -3, y + 44, 0, y + 52);
+    ctx.bezierCurveTo(3, y + 44, 12, y + 48, 0, y + 62); ctx.fill();
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, y + 50); ctx.lineTo(0, y + 58); ctx.moveTo(-4, y + 53); ctx.lineTo(4, y + 53); ctx.stroke();
+    capC(ctx, "Sagrado Corazón");
+  }
+  function drawStatueC(ctx){
+    var y = -16 - 96;
+    ctx.fillStyle = "#8a5a2b"; ctx.fillRect(-19, -19, 38, 7);
+    ctx.fillStyle = "#5aa7d6";
+    ctx.beginPath(); ctx.moveTo(0, y + 4);
+    ctx.quadraticCurveTo(-17, y + 30, -15, y + 66);
+    ctx.quadraticCurveTo(-14, y + 90, 0, y + 92);
+    ctx.quadraticCurveTo(14, y + 90, 15, y + 66);
+    ctx.quadraticCurveTo(17, y + 30, 0, y + 4); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    [[-9, 44], [9, 44], [-11, 70], [11, 70]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], y + p[1], 1.7, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#f4ead2";
+    ctx.beginPath(); ctx.moveTo(0, y + 26);
+    ctx.quadraticCurveTo(-7, y + 56, -5, y + 90); ctx.lineTo(5, y + 90);
+    ctx.quadraticCurveTo(7, y + 56, 0, y + 26); ctx.fill();
+    ctx.fillStyle = "#eec39b"; ctx.beginPath(); ctx.arc(0, y + 13, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3a2410"; ctx.beginPath(); ctx.arc(0, y + 10.5, 8, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    capC(ctx, "la Virgencita");
+  }
+  function drawSkullC(ctx){
+    ctx.fillStyle = "#f4ead2";
+    ctx.beginPath(); ctx.ellipse(0, -52, 26, 30, 0, 0, 7); ctx.fill();
+    ctx.fillRect(-15, -34, 30, 14);
+    ctx.fillStyle = "#241708";
+    ctx.beginPath(); ctx.ellipse(-11, -52, 5.5, 7, 0, 0, 7); ctx.ellipse(11, -52, 5.5, 7, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(-4.5, -34); ctx.lineTo(4.5, -34); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#e5488c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-11, -52, 9.5, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#35b5a5"; ctx.beginPath(); ctx.arc(11, -52, 9.5, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-18, -70); ctx.quadraticCurveTo(0, -78, 18, -70); ctx.stroke();
+    ctx.strokeStyle = "#241708"; ctx.lineWidth = 2;
+    [-8, 0, 8].forEach(function(dx){ ctx.beginPath(); ctx.moveTo(dx, -26); ctx.lineTo(dx, -19); ctx.stroke(); });
+    if(state.skullName){
+      ctx.fillStyle = "#7a3ea8"; ctx.font = '700 10.5px "Karla", sans-serif'; ctx.textAlign = "center";
+      ctx.fillText(state.skullName.slice(0, 16), 0, -66);
+    }
+    capC(ctx, "calavera de azúcar");
+  }
+  function drawNoteC(ctx){
+    ctx.save(); ctx.translate(0, -38); ctx.rotate(-0.05);
+    ctx.fillStyle = "#f7ecd2"; ctx.fillRect(-26, -20, 52, 40);
+    ctx.strokeStyle = "#b09a6d"; ctx.lineWidth = 2;
+    [-8, 0, 8].forEach(function(dy){ ctx.beginPath(); ctx.moveTo(-17, dy); ctx.lineTo(17, dy); ctx.stroke(); });
+    ctx.fillStyle = "#e5488c"; ctx.beginPath(); ctx.moveTo(14, 10); ctx.lineTo(21, 8); ctx.lineTo(19, 15); ctx.lineTo(13, 16); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    capC(ctx, "un recuerdo");
+  }
+  function drawPanC(ctx){
+    ctx.fillStyle = "#efe3cb"; ctx.beginPath(); ctx.ellipse(0, -20, 32, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#eda93f"; ctx.beginPath(); ctx.ellipse(0, -28, 29, 13, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#c47f24"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-17, -34); ctx.lineTo(-7, -23); ctx.moveTo(17, -34); ctx.lineTo(7, -23); ctx.moveTo(0, -40); ctx.lineTo(0, -26); ctx.stroke();
+    ctx.fillStyle = "#f2bc55"; ctx.beginPath(); ctx.arc(0, -36, 6, 0, 7); ctx.fill();
+    capC(ctx, "pan de muerto");
+  }
+  function drawWaterC(ctx){
+    ctx.fillStyle = "rgba(140,200,250,.5)";
+    ctx.beginPath(); ctx.moveTo(-12, -46); ctx.lineTo(12, -46); ctx.lineTo(9, -18); ctx.lineTo(-9, -18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(220,240,255,.7)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-14, -54); ctx.lineTo(14, -54); ctx.lineTo(10.5, -17); ctx.lineTo(-10.5, -17); ctx.closePath(); ctx.stroke();
+    capC(ctx, "agua");
+  }
+  function drawSaltC(ctx){
+    ctx.fillStyle = "#8a5a2b";
+    ctx.beginPath(); ctx.moveTo(-24, -30); ctx.lineTo(24, -30); ctx.lineTo(19, -17); ctx.lineTo(-19, -17); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fdfaf2";
+    ctx.beginPath(); ctx.moveTo(-13, -31); ctx.quadraticCurveTo(0, -42, 13, -31); ctx.quadraticCurveTo(0, -28, -13, -31); ctx.fill();
+    capC(ctx, "sal");
+  }
+  function drawCopalC(ctx){
+    ctx.strokeStyle = "rgba(230,225,215,.7)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    [[-6, 0], [1, 1], [8, 0]].forEach(function(o){
+      ctx.beginPath(); ctx.moveTo(o[0], -52);
+      ctx.bezierCurveTo(o[0] - 4, -60, o[0] + 4, -64, o[0], -74 - o[1] * 2); ctx.stroke();
+    });
+    ctx.fillStyle = "#5d4126";
+    ctx.beginPath(); ctx.moveTo(-17, -34); ctx.lineTo(17, -34); ctx.lineTo(11, -19); ctx.lineTo(-11, -19); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ff8c2e"; ctx.beginPath(); ctx.arc(-5, -35, 2.6, 0, 7); ctx.arc(3, -36, 2.2, 0, 7); ctx.arc(8, -34.5, 1.8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffb52e"; ctx.beginPath(); ctx.arc(0, -35, 1.8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#4a331d"; ctx.fillRect(-3, -19, 6, 3);
+    capC(ctx, "copal");
+  }
+  function drawMarigoldClusterC(ctx){
+    drawMarigold(ctx, -17, -30, 17); drawMarigold(ctx, 15, -27, 14); drawMarigold(ctx, 0, -38, 20);
+    capC(ctx, "cempasúchil");
+  }
+  function drawXoloC(ctx){
+    ctx.fillStyle = "#4a3a30";
+    ctx.beginPath();
+    ctx.moveTo(-24, -28); ctx.lineTo(-29, -44); ctx.lineTo(-21, -35);
+    ctx.quadraticCurveTo(-12, -42, 6, -40);
+    ctx.lineTo(20, -47); ctx.lineTo(18, -37);
+    ctx.quadraticCurveTo(24, -31, 19, -25); ctx.lineTo(17, -16); ctx.lineTo(11, -16); ctx.lineTo(10, -24);
+    ctx.lineTo(-13, -24); ctx.lineTo(-15, -16); ctx.lineTo(-21, -16); ctx.lineTo(-22, -25);
+    ctx.quadraticCurveTo(-26, -26, -24, -28); ctx.fill();
+    ctx.fillStyle = "#f3e7d3"; ctx.beginPath(); ctx.arc(18, -39, 2, 0, 7); ctx.fill();
+    capC(ctx, "xoloitzcuintle");
+  }
+  function drawFruitC(ctx){
+    ctx.fillStyle = "#8a5a2b";
+    ctx.beginPath(); ctx.moveTo(-26, -34); ctx.lineTo(26, -34); ctx.lineTo(17, -17); ctx.lineTo(-17, -17); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(-13, -38, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = "#c22f2f"; ctx.beginPath(); ctx.arc(1, -42, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e07f13"; ctx.beginPath(); ctx.arc(14, -38, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffb52e"; ctx.beginPath(); ctx.arc(-6, -33, 7, 0, 7); ctx.arc(8, -33, 7, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#4c7a3f"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(1, -50); ctx.quadraticCurveTo(4, -56, 9, -56); ctx.stroke();
+    capC(ctx, "fruta");
+  }
+  function drawBouquetC(ctx){
+    ctx.strokeStyle = "#4c7a3f"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-10, -56); ctx.moveTo(0, -34); ctx.lineTo(0, -60); ctx.moveTo(0, -34); ctx.lineTo(10, -56); ctx.stroke();
+    drawMarigold(ctx, -11, -58, 10); drawMarigold(ctx, 0, -63, 12); drawMarigold(ctx, 11, -58, 10);
+    ctx.fillStyle = "#35b5a5";
+    ctx.beginPath(); ctx.moveTo(-8, -36); ctx.lineTo(8, -36); ctx.lineTo(5, -17); ctx.lineTo(-5, -17); ctx.closePath(); ctx.fill();
+    capC(ctx, "ramos");
+  }
+  function drawBottlesC(ctx){
+    function bottle(ox, w, h, color, label){
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(ox - w / 2, -16); ctx.lineTo(ox + w / 2, -16); ctx.lineTo(ox + w / 2, -16 - h * 0.55);
+      ctx.quadraticCurveTo(ox + w / 2, -16 - h * 0.78, ox + w * 0.18, -16 - h * 0.82);
+      ctx.lineTo(ox + w * 0.18, -16 - h); ctx.lineTo(ox - w * 0.18, -16 - h);
+      ctx.lineTo(ox - w * 0.18, -16 - h * 0.82);
+      ctx.quadraticCurveTo(ox - w / 2, -16 - h * 0.78, ox - w / 2, -16 - h * 0.55);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = label; ctx.fillRect(ox - w * 0.32, -16 - h * 0.42, w * 0.64, h * 0.2);
+    }
+    bottle(-19, 13, 34, "#3f6b35", "#f4ead2");
+    bottle(0, 15, 42, "#c47f16", "#f4ead2");
+    bottle(19, 13, 32, "rgba(190,225,255,.45)", "#e5488c");
+    capC(ctx, "botellitas");
+  }
+  function drawCalSombreroC(ctx){
+    ctx.fillStyle = "#e5cf9e"; ctx.beginPath(); ctx.ellipse(0, -78, 34, 8, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-14, -79); ctx.quadraticCurveTo(0, -94, 14, -79); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#b3312c"; ctx.fillRect(-14, -81, 28, 4.5);
+    ctx.fillStyle = "#f4ead2"; ctx.beginPath(); ctx.arc(0, -60, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = "#241708";
+    ctx.beginPath(); ctx.arc(-4.5, -61, 3.1, 0, 7); ctx.arc(4.5, -61, 3.1, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -57); ctx.lineTo(-2.2, -52.5); ctx.lineTo(2.2, -52.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#241708"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-5, -49); ctx.lineTo(5, -49); ctx.stroke();
+    ctx.fillStyle = "#f4ead2"; ctx.fillRect(-14, -46, 28, 24);
+    ctx.fillStyle = "#b3312c";
+    ctx.beginPath(); ctx.moveTo(-4, -46); ctx.lineTo(0, -40); ctx.lineTo(4, -46); ctx.lineTo(2, -34); ctx.lineTo(-2, -34); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5d3016"; ctx.fillRect(-15, -22, 30, 6);
+    capC(ctx, "el de sombrero");
+  }
+  function drawCalChairC(ctx){
+    ctx.fillStyle = "#7a4d22";
+    ctx.fillRect(-34, -96, 6, 66); ctx.fillRect(-34, -96, 38, 7); ctx.fillRect(-34, -76, 38, 6);
+    ctx.fillStyle = "#2b2b33";
+    ctx.beginPath(); ctx.moveTo(-11, -70); ctx.lineTo(11, -70); ctx.lineTo(13, -46); ctx.lineTo(-13, -46); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f4ead2";
+    ctx.beginPath(); ctx.moveTo(-3, -70); ctx.lineTo(3, -70); ctx.lineTo(0, -58); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#b3312c"; ctx.fillRect(-1, -64, 2.4, 8);
+    ctx.strokeStyle = "#f4ead2"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-8, -62); ctx.quadraticCurveTo(0, -58, 8, -62); ctx.moveTo(-8, -55); ctx.quadraticCurveTo(0, -51, 8, -55); ctx.stroke();
+    ctx.fillStyle = "#f4ead2"; ctx.beginPath(); ctx.arc(0, -84, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = "#241708";
+    ctx.beginPath(); ctx.arc(-5, -85, 3.6, 0, 7); ctx.arc(5, -85, 3.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -81); ctx.lineTo(-2.5, -76); ctx.lineTo(2.5, -76); ctx.closePath(); ctx.fill();
+    drawMarigold(ctx, -28, -99, 7);
+    ctx.strokeStyle = "#2b2b33"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-10, -64); ctx.lineTo(-19, -49); ctx.moveTo(11, -64); ctx.lineTo(20, -49); ctx.stroke();
+    ctx.fillStyle = "#f4ead2";
+    ctx.beginPath(); ctx.arc(-20, -48, 3.4, 0, 7); ctx.arc(21, -48, 3.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2b2b33"; ctx.fillRect(-13, -46, 27, 7);
+    ctx.strokeStyle = "#2b2b33"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-8, -39); ctx.lineTo(-8, -19); ctx.moveTo(8, -39); ctx.lineTo(8, -19); ctx.stroke();
+    capC(ctx, "un invitado");
+  }
+  function drawCalDressC(ctx){
+    ctx.fillStyle = "#e5488c";
+    ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(-19, -14); ctx.lineTo(19, -14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffd166";
+    [[-6, -44], [5, -36], [-2, -26], [8, -50], [-11, -32]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], p[1], 2.3, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#c22f6d";
+    ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(-8, -54); ctx.lineTo(8, -54); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f4ead2"; ctx.beginPath(); ctx.arc(0, -81, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = "#241708";
+    ctx.beginPath(); ctx.arc(-5, -82, 3.6, 0, 7); ctx.arc(5, -82, 3.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -78); ctx.lineTo(-2.5, -73); ctx.lineTo(2.5, -73); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#e5488c"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-5, -82, 6.4, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#35b5a5"; ctx.beginPath(); ctx.arc(5, -82, 6.4, 0, 7); ctx.stroke();
+    drawMarigold(ctx, -11, -97, 6); drawMarigold(ctx, 0, -100, 6.5); drawMarigold(ctx, 11, -97, 6);
+    ctx.strokeStyle = "#f4ead2"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-6, -62); ctx.lineTo(-19, -49); ctx.moveTo(6, -62); ctx.lineTo(19, -49); ctx.stroke();
+    capC(ctx, "una invitada");
+  }
+  var FOOD_SHORT = { tamales:"tamales", mole:"mole", fruit:"fruta", pandulce:"pan dulce", calabaza:"calabaza", chocolate:"chocolate" };
+  var DRINK_SHORT = { soda:"su soda", coffee:"café", cerveza:"cerveza", tequila:"tequila", agua_fresca:"agua fresca" };
+  function drawFoodC(ctx, key){
+    if(key === "tamales"){
+      ctx.fillStyle = "#e5cf9e";
+      ctx.beginPath(); ctx.moveTo(-24, -18); ctx.quadraticCurveTo(-26, -40, 0, -42); ctx.quadraticCurveTo(26, -40, 24, -18); ctx.quadraticCurveTo(0, -12, -24, -18); ctx.fill();
+      ctx.strokeStyle = "#c9ab6d"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, -16); ctx.moveTo(-16, -34); ctx.quadraticCurveTo(0, -27, 16, -34); ctx.stroke();
+    } else if(key === "mole"){
+      ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.ellipse(0, -17, 27, 5.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#a06a33";
+      ctx.beginPath(); ctx.moveTo(-25, -30); ctx.lineTo(25, -30); ctx.lineTo(19, -17); ctx.lineTo(-19, -17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#4a2410"; ctx.beginPath(); ctx.ellipse(0, -30, 25, 5.5, 0, 0, 7); ctx.fill();
+    } else if(key === "fruit"){
+      drawFruitC(ctx); return;
+    } else if(key === "pandulce"){
+      ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.ellipse(0, -17, 26, 5.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e8a04c"; ctx.beginPath(); ctx.arc(-10, -26, 10, 0, 7); ctx.fill();
+      ctx.fillStyle = "#c97b8f"; ctx.beginPath(); ctx.arc(11, -26, 10, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#f7ecd2"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-17, -29); ctx.quadraticCurveTo(-10, -36, -3, -29); ctx.moveTo(4, -31); ctx.quadraticCurveTo(11, -36, 18, -31); ctx.stroke();
+    } else if(key === "calabaza"){
+      ctx.fillStyle = "#8a5a2b"; ctx.beginPath(); ctx.ellipse(0, -17, 25, 5.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#b45f16";
+      ctx.beginPath(); ctx.moveTo(-20, -28); ctx.quadraticCurveTo(0, -38, 20, -28); ctx.quadraticCurveTo(16, -18, 0, -18); ctx.quadraticCurveTo(-16, -18, -20, -28); ctx.fill();
+      ctx.fillStyle = "#6d4c1e"; ctx.fillRect(-3, -40, 6, 7);
+    } else if(key === "chocolate"){
+      ctx.fillStyle = "#a5672a";
+      ctx.beginPath(); ctx.moveTo(-16, -38); ctx.lineTo(16, -38); ctx.lineTo(13, -17); ctx.lineTo(-13, -17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#5d3016";
+      ctx.beginPath(); ctx.moveTo(-14.5, -32); ctx.lineTo(14.5, -32); ctx.lineTo(12.5, -19); ctx.lineTo(-12.5, -19); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#a5672a"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(16, -32); ctx.quadraticCurveTo(24, -30, 15, -24); ctx.stroke();
+    }
+    capC(ctx, FOOD_SHORT[key] || "su comida");
+  }
+  function drawDrinkC(ctx, key){
+    if(key === "soda" || key === "cerveza" || key === "tequila"){
+      var body = key === "soda" ? "#7a1f1f" : (key === "cerveza" ? "#c47f16" : "rgba(255,205,110,.55)");
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(-8, -16); ctx.lineTo(8, -16); ctx.lineTo(8, -34);
+      ctx.quadraticCurveTo(8, -42, 3.5, -45); ctx.lineTo(3.5, -54); ctx.lineTo(-3.5, -54); ctx.lineTo(-3.5, -45);
+      ctx.quadraticCurveTo(-8, -42, -8, -34); ctx.closePath(); ctx.fill();
+      if(key === "cerveza"){ ctx.fillStyle = "#fdf6e0"; ctx.fillRect(-8, -40, 16, 5); }
+      ctx.fillStyle = "#f4ead2"; ctx.fillRect(-5.5, -30, 11, 8);
+    } else if(key === "coffee"){
+      ctx.fillStyle = "#f4ead2";
+      ctx.beginPath(); ctx.moveTo(-15, -38); ctx.lineTo(13, -38); ctx.lineTo(10, -17); ctx.lineTo(-12, -17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3d2412";
+      ctx.beginPath(); ctx.moveTo(-13, -33); ctx.lineTo(11.5, -33); ctx.lineTo(9.8, -19.5); ctx.lineTo(-11, -19.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#f4ead2"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(13, -33); ctx.quadraticCurveTo(21, -31, 12, -25); ctx.stroke();
+      ctx.strokeStyle = "rgba(230,225,215,.6)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -44); ctx.quadraticCurveTo(-8, -48, -6, -52); ctx.moveTo(3, -44); ctx.quadraticCurveTo(1, -48, 3, -52); ctx.stroke();
+    } else if(key === "agua_fresca"){
+      ctx.fillStyle = "rgba(229,72,140,.5)";
+      ctx.beginPath(); ctx.moveTo(-11, -34); ctx.lineTo(11, -34); ctx.lineTo(8.5, -17); ctx.lineTo(-8.5, -17); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(220,240,255,.6)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-13, -48); ctx.lineTo(13, -48); ctx.lineTo(9.5, -16); ctx.lineTo(-9.5, -16); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = "#35b5a5"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(7, -56); ctx.lineTo(1, -40); ctx.stroke();
+    }
+    capC(ctx, DRINK_SHORT[key] || "su bebida");
+  }
+  function drawPhotoC(ctx, p, img, fw){
+    var fh = fw * 1.18 + 34;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 13; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = "#120b06"; ctx.fillRect(-fw / 2, -fh, fw, fh);
+    ctx.restore();
+    ctx.strokeStyle = "#e3b959"; ctx.lineWidth = 3.5; ctx.strokeRect(-fw / 2, -fh, fw, fh);
+    ctx.strokeStyle = "rgba(138,90,16,.9)"; ctx.lineWidth = 1.2; ctx.strokeRect(-fw / 2 + 3, -fh + 3, fw - 6, fh - 6);
+    var px = -fw / 2 + 4, py = -fh + 4, pw = fw - 8, ph = fh - 38;
+    if(img){
+      var iw = img.naturalWidth || img.width || pw, ih = img.naturalHeight || img.height || ph;
+      var sc = Math.max(pw / iw, ph / ih), sw = pw / sc, sh = ph / sc;
+      ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, px, py, pw, ph);
+    } else {
+      ctx.fillStyle = "#3a2510"; ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = "#ffcf6e"; ctx.font = '700 ' + Math.round(fw * 0.34) + 'px Georgia, serif'; ctx.textAlign = "center";
+      ctx.fillText(initials(p.name), 0, py + ph / 2 + fw * 0.12);
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+    var glare = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    glare.addColorStop(0.18, "rgba(255,248,225,0)"); glare.addColorStop(0.42, "rgba(255,248,225,.13)");
+    glare.addColorStop(0.58, "rgba(255,248,225,.03)"); glare.addColorStop(0.78, "rgba(255,248,225,0)");
+    ctx.fillStyle = glare; ctx.fillRect(px, py, pw, ph);
+    ctx.restore();
+    ctx.fillStyle = "#f3e7d3"; ctx.textAlign = "center";
+    var nm = p.name, fs = 12.5;
+    ctx.font = '600 ' + fs + 'px "Karla", sans-serif';
+    while(ctx.measureText(nm).width > fw - 8 && fs > 8.5){ fs -= 1; ctx.font = '600 ' + fs + 'px "Karla", sans-serif'; }
+    if(p.dates){
+      ctx.fillText(nm, 0, -15);
+      ctx.fillStyle = "#a68d68"; ctx.font = '10px "Karla", sans-serif';
+      ctx.fillText(p.dates, 0, -4);
+    } else {
+      ctx.fillText(nm, 0, -9);
+    }
+    return fh;
+  }
+  function layoutRowC(ctx, items, cx, rowBottom, maxW){
+    if(!items.length) return;
+    var gap = 10, total = 0, i;
+    for(i = 0; i < items.length; i++) total += items[i].w;
+    total += gap * (items.length - 1);
+    var s = Math.min(1, maxW / total);
+    var x = cx - (total * s) / 2;
+    items.forEach(function(it){
+      var wScaled = it.w * s;
+      ctx.save(); ctx.translate(x + wScaled / 2, rowBottom); ctx.scale(s, s);
+      it.draw(ctx);
+      ctx.restore();
+      x += wScaled + gap * s;
+    });
+  }
+  function tierRectC(ctx, x, y, w, h, cTop, cBot, label){
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 7;
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, cTop); g.addColorStop(1, cBot);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    for(var fx2 = x + 6; fx2 < x + w; fx2 += 38){
+      ctx.fillStyle = "rgba(0,0,0,.09)"; ctx.fillRect(fx2, y, 12, h);
+      ctx.fillStyle = "rgba(255,238,205,.045)"; ctx.fillRect(fx2 + 12, y, 6, h);
+    }
+    var toplight = ctx.createLinearGradient(0, y, 0, y + 46);
+    toplight.addColorStop(0, "rgba(255,205,120,.14)"); toplight.addColorStop(1, "rgba(255,205,120,0)");
+    ctx.fillStyle = toplight; ctx.fillRect(x, y, w, 46);
+    ctx.restore();
+    ctx.strokeStyle = "#5a3d22"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = "#efe3cb"; ctx.fillRect(x, y + h - 16, w, 16);
+    ctx.fillStyle = "rgba(160,130,80,.35)";
+    for(var sx = x + 26; sx < x + w; sx += 52) ctx.fillRect(sx, y + h - 16, 2, 16);
+    if(state.offerings.picado){
+      var cols = papelPalettes[state.papel];
+      var count = Math.max(6, Math.floor(w / 34));
+      drawFlagRow(ctx, x + (w - (count * 25 + (count - 1) * 4)) / 2, y + h - 52, count, 25, 30, 4, cols);
+    }
+    ctx.fillStyle = "rgba(230,210,170,.55)"; ctx.font = '600 12px "Karla", sans-serif'; ctx.textAlign = "left";
+    ctx.fillText(label, x + 14, y + 22); ctx.textAlign = "center";
+  }
+
+  $("dlAltar").addEventListener("click", function(){
+    var W = 1200;
+    var archOn = $("archEl").classList.contains("on");
+    var petalOn = $("petalPath").classList.contains("on");
+    var levels = state.levels;
+    var topW = levels === 3 ? 660 : 780, midW = 940, baseW = 1080;
+    var topTierH = 336, midTierH = levels === 3 ? 176 : 0, baseTierH = 164;
+    var serapeH = state.offerings.serape ? 24 : 0;
+    var floorH = (state.offerings.calChair || state.offerings.calDress || petalOn) ? 126 : 30;
+    var tiersTop = archOn ? 322 : 108;
+    var H = tiersTop + topTierH + midTierH + baseTierH + serapeH + floorH + 168 + 54;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var loadedImgs = {};
+    var pending = 0, settled = false;
+    state.people.forEach(function(p, i){ if(p.img) pending++; });
+    function draw(){
+      if(settled) return; settled = true;
+      var bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#120b06"); bg.addColorStop(0.55, "#1d1209"); bg.addColorStop(1, "#2a1a0a");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      var glow = ctx.createRadialGradient(W / 2, H - 190, 60, W / 2, H - 190, 640);
+      glow.addColorStop(0, "rgba(255,160,40,.20)"); glow.addColorStop(1, "rgba(255,160,40,0)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center";
+      /* top papel picado banner */
+      if(state.offerings.picado){
+        var cols0 = papelPalettes[state.papel];
+        drawFlagRow(ctx, (W - (8 * 96 + 7 * 14)) / 2, 20, 8, 96, 62, 14, cols0);
+      }
+      /* marigold arch with garlands and cross */
+      var cx = W / 2, feetY = tiersTop + 24, apexY = 148, aw = 800;
+      function qpt(t){
+        var u = 1 - t, cy = 2 * apexY - feetY;
+        return { x: u * u * (cx - aw / 2) + 2 * u * t * cx + t * t * (cx + aw / 2), y: u * u * feetY + 2 * u * t * cy + t * t * feetY };
+      }
+      if(archOn){
+        var acols = ["#e07f13", "#f59e0b", "#ffb52e", "#d96a06"];
+        var i, t, p;
+        for(i = 0; i <= 44; i++){
+          t = i / 44; p = qpt(t);
+          var ro = 13.5 + Math.sin(i * 1.7) * 2.1, ri = 7.5 + Math.cos(i * 2.1) * 1.2;
+          ctx.fillStyle = acols[i % 4]; ctx.beginPath(); ctx.arc(p.x, p.y, ro, 0, 7); ctx.fill();
+          ctx.fillStyle = acols[(i + 2) % 4]; ctx.beginPath(); ctx.arc(p.x, p.y, ri, 0, 7); ctx.fill();
+          ctx.fillStyle = "#7a3c05"; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill();
+          var dx = cx - p.x, dy = feetY - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var ix = p.x + dx / len * 21, iy = p.y + dy / len * 21;
+          var rIn = 9.5 + Math.sin(i * 2.3 + 1) * 1.5;
+          ctx.fillStyle = acols[(i + 1) % 4]; ctx.beginPath(); ctx.arc(ix, iy, rIn, 0, 7); ctx.fill();
+          ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(ix, iy, 4.6, 0, 7); ctx.fill();
+          ctx.fillStyle = "#7a3c05"; ctx.beginPath(); ctx.arc(ix, iy, 1.8, 0, 7); ctx.fill();
+        }
+        [0.30, 0.40, 0.50, 0.60, 0.70].forEach(function(tt, si){
+          var bp = qpt(tt), L = si === 2 ? 62 : ((si === 1 || si === 3) ? 48 : 34);
+          for(var d = 8; d <= L; d += 8){
+            var gx = bp.x + Math.sin(d / 9 + si) * 2.5, gy = bp.y + d;
+            ctx.fillStyle = acols[(si + d / 8) % 4]; ctx.beginPath(); ctx.arc(gx, gy, 3.6, 0, 7); ctx.fill();
+          }
+        });
+        if(state.cross){
+          ctx.fillStyle = "#e3b959"; ctx.strokeStyle = "#8a5a10"; ctx.lineWidth = 2;
+          ctx.fillRect(cx - 7, apexY - 66, 14, 58); ctx.strokeRect(cx - 7, apexY - 66, 14, 58);
+          ctx.fillRect(cx - 26, apexY - 54, 52, 13); ctx.strokeRect(cx - 26, apexY - 54, 52, 13);
+          drawMarigold(ctx, cx, apexY - 2, 8); drawMarigold(ctx, cx - 13, apexY + 1, 6); drawMarigold(ctx, cx + 13, apexY + 1, 6);
+        }
+      }
+      /* monarch */
+      if(state.offerings.monarch){
+        ctx.save(); ctx.translate(W * 0.80, tiersTop + 6); ctx.rotate(0.12);
+        ctx.fillStyle = "#e07b24";
+        ctx.beginPath(); ctx.ellipse(-11, -4, 10, 7, -0.5, 0, 7); ctx.ellipse(11, -4, 10, 7, 0.5, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-9, 8, 8, 5.5, 0.4, 0, 7); ctx.ellipse(9, 8, 8, 5.5, -0.4, 0, 7); ctx.fill();
+        ctx.fillStyle = "#2b1a0c"; ctx.fillRect(-1.4, -8, 2.8, 22);
+        ctx.restore();
+      }
+      /* veladora distribution (same split as on screen) */
+      var nVel = state.veladoras;
+      var vTop = Math.round(nVel * 0.35);
+      var vMid = levels === 3 ? Math.round(nVel * 0.3) : 0;
+      var vBase = nVel - vTop - vMid;
+      function velItem(count){
+        return { w: count * 27 + 4, draw: function(c){
+          for(var vi = 0; vi < count; vi++) drawRedVelC(c, (vi - (count - 1) / 2) * 27);
+        }};
+      }
+      function foodItems(){
+        var arr = [];
+        if(state.food && FOODS[state.food]) arr.push({ w: 76, draw: (function(k){ return function(c){ drawFoodC(c, k); }; })(state.food) });
+        if(state.drink && DRINKS[state.drink]) arr.push({ w: 50, draw: (function(k){ return function(c){ drawDrinkC(c, k); }; })(state.drink) });
+        return arr;
+      }
+      /* ----- top tier ----- */
+      var topX = (W - topW) / 2, topY = tiersTop;
+      tierRectC(ctx, topX, topY, topW, topTierH,
+        levels === 3 ? "#40235c" : "#40235c", "#2a1738", "HEAVEN · EL CIELO");
+      var shrine = [];
+      if(state.offerings.jesus) shrine.push({ w: 66, draw: function(c){ drawJesusC(c); } });
+      if(state.offerings.virgen) shrine.push({ w: 112, draw: function(c){ drawVirgenC(c); } });
+      if(state.offerings.statue) shrine.push({ w: 58, draw: function(c){ drawStatueC(c); } });
+      layoutRowC(ctx, shrine, cx, topY + 166, topW - 30);
+      var topPeople = levels === 3 ? state.people.slice(0, 3) : state.people.slice();
+      var rowItems = [];
+      var extraW = (state.offerings.skull ? 84 : 0) + (state.offerings.note ? 74 : 0) + (vTop ? vTop * 27 + 14 : 0);
+      var fw = 88;
+      if(topPeople.length){
+        fw = Math.max(52, Math.min(88, (topW - 40 - extraW) / topPeople.length - 12));
+      }
+      topPeople.forEach(function(p){
+        var idx = state.people.indexOf(p);
+        rowItems.push({ w: fw + 10, draw: (function(pp, im, w){ return function(c){ drawPhotoC(c, pp, im, w); }; })(p, loadedImgs[idx] || null, fw) });
+      });
+      if(vTop) rowItems.push(velItem(vTop));
+      if(state.offerings.skull) rowItems.push({ w: 74, draw: function(c){ drawSkullC(c); } });
+      if(state.offerings.note) rowItems.push({ w: 64, draw: function(c){ drawNoteC(c); } });
+      layoutRowC(ctx, rowItems, cx, topY + topTierH - 24, topW - 24);
+      /* ----- middle tier (3 levels) ----- */
+      var midY = topY + topTierH;
+      if(levels === 3){
+        tierRectC(ctx, (W - midW) / 2, midY, midW, midTierH, "#9a5414", "#703a0a", "EARTH · LA TIERRA");
+        var midItems = [];
+        var midPeople = state.people.slice(3);
+        var fwM = 76;
+        if(midPeople.length) fwM = Math.max(52, Math.min(76, (midW - 60) / (midPeople.length + 2) - 12));
+        midPeople.forEach(function(p){
+          var idx = state.people.indexOf(p);
+          midItems.push({ w: fwM + 10, draw: (function(pp, im, w){ return function(c){ drawPhotoC(c, pp, im, w); }; })(p, loadedImgs[idx] || null, fwM) });
+        });
+        midItems = midItems.concat(foodItems());
+        if(vMid) midItems.push(velItem(vMid));
+        layoutRowC(ctx, midItems, cx, midY + midTierH - 24, midW - 24);
+      }
+      /* ----- base tier ----- */
+      var baseY = midY + midTierH;
+      var baseTop = levels === 3 ? "#2b1d12" : "#9a5414", baseBot = levels === 3 ? "#150e08" : "#703a0a";
+      tierRectC(ctx, (W - baseW) / 2, baseY, baseW, baseTierH, baseTop, baseBot,
+        levels === 3 ? "UNDERWORLD · EL INFRAMUNDO" : "EARTH · LA TIERRA");
+      var baseItems = [];
+      if(levels === 2) baseItems = baseItems.concat(foodItems());
+      if(state.offerings.pan) baseItems.push({ w: 76, draw: function(c){ drawPanC(c); } });
+      if(state.offerings.water) baseItems.push({ w: 48, draw: function(c){ drawWaterC(c); } });
+      if(state.offerings.salt) baseItems.push({ w: 60, draw: function(c){ drawSaltC(c); } });
+      if(state.offerings.copal) baseItems.push({ w: 62, draw: function(c){ drawCopalC(c); } });
+      if(state.offerings.marigolds) baseItems.push({ w: 84, draw: function(c){ drawMarigoldClusterC(c); } });
+      if(state.offerings.xolo) baseItems.push({ w: 80, draw: function(c){ drawXoloC(c); } });
+      if(vBase) baseItems.push(velItem(vBase));
+      if(state.offerings.fruitbowl) baseItems.push({ w: 76, draw: function(c){ drawFruitC(c); } });
+      if(state.offerings.bouquet) baseItems.push({ w: 72, draw: function(c){ drawBouquetC(c); } });
+      if(state.offerings.bottles) baseItems.push({ w: 72, draw: function(c){ drawBottlesC(c); } });
+      if(state.offerings.calSombrero) baseItems.push({ w: 84, draw: function(c){ drawCalSombreroC(c); } });
+      layoutRowC(ctx, baseItems, cx, baseY + baseTierH - 24, baseW - 24);
+      var baseBottom = baseY + baseTierH;
+      /* serape runner */
+      if(state.offerings.serape){
+        var sx0 = (W - baseW) / 2, stripeCols = ["#b3312c", "#e8a33d", "#2e7d6b", "#f3e7d3", "#7a3ea8"], sxx = sx0;
+        var widths = [34, 10, 34, 8, 34, 10];
+        var wi = 0;
+        ctx.save(); ctx.beginPath(); ctx.rect(sx0, baseBottom + 3, baseW, 17); ctx.clip();
+        while(sxx < sx0 + baseW){
+          ctx.fillStyle = stripeCols[wi % stripeCols.length];
+          ctx.fillRect(sxx, baseBottom + 3, widths[wi % widths.length], 17);
+          sxx += widths[wi % widths.length]; wi++;
+        }
+        ctx.restore();
+      }
+      /* floor: calavera guests + petal path */
+      var floorBottom = baseBottom + serapeH + floorH - 10;
+      if(state.offerings.calChair){ ctx.save(); ctx.translate(150, floorBottom); drawCalChairC(ctx); ctx.restore(); }
+      if(state.offerings.calDress){ ctx.save(); ctx.translate(W - 150, floorBottom); drawCalDressC(ctx); ctx.restore(); }
+      if(petalOn){
+        var petalCols = ["#f59e0b", "#e07f13", "#ffb52e"];
+        for(var pi = 0; pi < 46; pi++){
+          var pr = pi / 46, px2 = cx + (Math.sin(pi * 12.9898) * 0.5) * (90 + pr * 260) + Math.cos(pi * 7.3) * 22;
+          var py2 = baseBottom + serapeH + 16 + pr * (floorH - 30);
+          ctx.save(); ctx.translate(px2, py2); ctx.rotate((pi * 47) % 70 - 35);
+          ctx.fillStyle = petalCols[pi % 3]; ctx.globalAlpha = 0.6 + ((pi * 29) % 40) / 100;
+          var prx = 6.5 + (pi * 13) % 5.5, pry = prx * 0.62;
+          ctx.beginPath(); ctx.ellipse(0, 0, prx, pry, 0, 0, 7); ctx.fill();
+          ctx.restore(); ctx.globalAlpha = 1;
+        }
+      }
+      /* lit veladoras row */
+      var cy = floorBottom + 62;
+      var cg = ctx.createRadialGradient(cx, cy - 6, 30, cx, cy - 6, 430);
+      cg.addColorStop(0, "rgba(255,170,60,.16)"); cg.addColorStop(1, "rgba(255,170,60,0)");
+      ctx.fillStyle = cg; ctx.fillRect(0, cy - 120, W, 240);
+      ctx.textAlign = "center";
+      if(!state.candles.length){
+        ctx.fillStyle = "#a68d68"; ctx.font = "italic 23px Georgia, serif";
+        ctx.fillText("An altar waiting for its first flame", cx, cy + 26);
+      }
+      var showC = state.candles.slice(0, 10);
+      var spacing = showC.length ? Math.min(128, (W - 140) / showC.length) : 0;
+      showC.forEach(function(c, i){
+        var x = cx + (i - (showC.length - 1) / 2) * spacing;
+        var gg = ctx.createLinearGradient(0, cy - 32, 0, cy + 32);
+        gg.addColorStop(0, "rgba(255,244,214,.20)"); gg.addColorStop(1, "rgba(255,170,60,.45)");
+        ctx.fillStyle = gg; ctx.fillRect(x - 22, cy - 32, 44, 64);
+        ctx.strokeStyle = "rgba(255,214,140,.6)"; ctx.lineWidth = 1.4; ctx.strokeRect(x - 22, cy - 32, 44, 64);
+        ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(x - 17, cy - 27, 4, 52);
+        ctx.fillStyle = "rgba(255,205,120,.45)"; ctx.beginPath(); ctx.ellipse(x, cy + 24, 15, 5, 0, 0, 7); ctx.fill();
+        drawFlame(ctx, x, cy - 47, 1);
+        ctx.strokeStyle = "rgba(235,230,220,.30)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x, cy - 66);
+        ctx.bezierCurveTo(x - 5, cy - 76, x + 5, cy - 82, x, cy - 94); ctx.stroke();
+        ctx.fillStyle = "#ffcf6e"; ctx.font = '600 15px "Karla", sans-serif';
+        wrapText(ctx, c.name, x, cy + 54, 118, 18, 2);
+      });
+      /* dust motes hanging in the candlelight */
+      for(var mi = 0; mi < 38; mi++){
+        var mx = 90 + ((Math.sin(mi * 37.7) * 0.5 + 0.5) * (W - 180));
+        var my = 120 + ((Math.cos(mi * 23.3) * 0.5 + 0.5) * (H - 260));
+        ctx.fillStyle = "rgba(255,224,160," + (0.05 + ((mi * 17) % 10) / 90).toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(mx, my, 1 + (mi % 3) * 0.6, 0, 7); ctx.fill();
+      }
+      /* warm vignette — edges of the room fall away */
+      var vg = ctx.createRadialGradient(cx, H * 0.44, H * 0.26, cx, H * 0.5, H * 0.78);
+      vg.addColorStop(0, "rgba(4,2,0,0)"); vg.addColorStop(0.72, "rgba(4,2,0,.18)"); vg.addColorStop(1, "rgba(4,2,0,.55)");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#a68d68"; ctx.font = "italic 21px Georgia, serif"; ctx.textAlign = "center";
+      ctx.fillText("Built with love — Ofrenda, by Marli Garza · Mixitup Industries", cx, H - 22);
+      saveCanvas(cv, "mi-ofrenda.png");
+    }
+    if(!pending){ draw(); return; }
+    state.people.forEach(function(p, i){
+      if(!p.img) return;
+      var im = new Image();
+      im.onload = function(){ loadedImgs[i] = im; pending--; if(pending <= 0) draw(); };
+      im.onerror = function(){ pending--; if(pending <= 0) draw(); };
+      im.src = p.img;
+    });
+  });
+
+  $("dlCard").addEventListener("click", function(){
+    var c = state.candles[state.candles.length - 1];
+    if(!c){ $("dlHint").textContent = "Light a candle first — then its dedication card can be made."; return; }
+    var W = 900, H = 620, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#160f0a"); bg.addColorStop(1, "#2a1a0a");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#e3b959"; ctx.lineWidth = 3; ctx.strokeRect(22, 22, W - 44, H - 44);
+    drawMarigold(ctx, 70, 66, 20); drawMarigold(ctx, W - 70, 66, 20); drawMarigold(ctx, 70, H - 66, 20); drawMarigold(ctx, W - 70, H - 66, 20);
+    ctx.textAlign = "center";
+    drawFlame(ctx, W/2, 130, 1.7);
+    ctx.fillStyle = "rgba(255,196,90,.30)"; ctx.fillRect(W/2 - 30, 168, 60, 92);
+    ctx.strokeStyle = "rgba(255,214,140,.65)"; ctx.strokeRect(W/2 - 30, 168, 60, 92);
+    ctx.fillStyle = "#f3e7d3"; ctx.font = "700 52px Georgia, serif";
+    ctx.fillText("For " + c.name, W/2, 330);
+    ctx.fillStyle = "#cdb694"; ctx.font = "italic 30px Georgia, serif";
+    if(c.msg){ wrapText(ctx, "“" + c.msg + "”", W/2, 392, W - 190, 40, 3); }
+    else { ctx.fillText("Lit in silence, which also says everything.", W/2, 392); }
+    ctx.fillStyle = "#a68d68"; ctx.font = "21px sans-serif";
+    ctx.fillText("Lit " + c.when + " · Ofrenda — Light a Candle", W/2, H - 108);
+    ctx.font = "italic 22px Georgia, serif";
+    ctx.fillText("Que tu luz me guíe de vuelta a casa.", W/2, H - 70);
+    saveCanvas(cv, "dedication-card.png");
+  });
+
+  $("dlChecklist").addEventListener("click", function(){
+    var lines = [
+      "BUILD A REAL OFRENDA AT HOME — CHECKLIST",
+      "Ofrenda — Light a Candle · by Marli Garza, Mixitup Industries",
+      "",
+      "Set up Oct 30–31 · Nov 1 the angelitos (children) · Nov 2 the adults · farewell Nov 3.",
+      "",
+      "[ ] A table and a cloth (white for purity and joy, or a family textile). A box or crate under the cloth makes a second level.",
+      "[ ] Photos of your people — printed copies, never irreplaceable originals near candles and water.",
+      "[ ] A glass of water — the one thing that should never be absent. Refresh daily.",
+      "[ ] Light — one veladora per person is a beloved custom. LED veladoras are the safe choice (ISSSTE recommends them); real flame only in glass, supervised, away from paper and cloth.",
+      "[ ] Cempasúchil (marigolds) — fresh in late October, order ahead; or tissue-paper flowers, about 5 minutes each.",
+      "[ ] A petal path from the door to the altar.",
+      "[ ] Pan de muerto from a panadería (a large 16 oz H-E-B loaf was $5.98, checked Dec 2, 2026 — seasonal).",
+      "[ ] Their favorite food and drink, small portions, added Oct 31–Nov 1.",
+      "[ ] Salt — a small dish or a cross at the base.",
+      "[ ] Papel picado above the altar (handmade sets about $9–$22, or cut your own).",
+      "[ ] Copal if you can — unburned resin still carries the meaning where smoke isn't possible.",
+      "[ ] One personal thing each — their book, hat, glasses, tool of their trade.",
+      "[ ] Say their names aloud when you light the candles, and again at the farewell on Nov 3.",
+      "",
+      "BUDGET: a core home altar runs roughly $25–$60 (your table and cloth, home-printed photos, paper marigolds, LED tealights, kitchen salt and water, one pan, fruit). With fresh marigolds, bought papel picado, frames, named sugar skulls, and favorite foods: roughly $60–$150. Shop by mid-October — seasonal items sell out.",
+      "",
+      "Sources: Mexico In My Pocket; INPI and ISSSTE (Gobierno de México); Smithsonian National Museum of the American Latino; National Museum of Mexican Art; UNESCO. Traditions vary by region and family — made with love, you can't go wrong."
+    ];
+    var blob = new Blob([lines.join("\n")], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ofrenda-checklist.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+
+  function buildMotes(){
+    var box = $("motesEl"); if(!box) return; box.innerHTML = "";
+    for(var i=0;i<14;i++){
+      var m = document.createElement("span"); m.className = "mote";
+      var sz = (2 + Math.random()*2.2).toFixed(1);
+      m.style.width = sz+"px"; m.style.height = sz+"px";
+      m.style.left = (6 + Math.random()*88).toFixed(1)+"%";
+      m.style.top = (18 + Math.random()*70).toFixed(1)+"%";
+      m.style.animationDuration = (7 + Math.random()*8).toFixed(1)+"s";
+      m.style.animationDelay = (-Math.random()*9).toFixed(1)+"s";
+      box.appendChild(m);
+    }
+  }
+
+  /* ---------- init ---------- */
+  buildMotes();
+  buildMarigolds();
+  buildPantry();
+  renderLevels();
+  renderOfferings();
+  renderVeladoras();
+  renderPeopleList();
+  renderCandleOptions();
+  renderCandles();
+})();
+</script>
+</body>
+</html>
